@@ -13,11 +13,11 @@ int screen_y = 896;
 
 const int TILE = 28;
 const int MAX_PIECES = 25;
-// Reserve bottom HUD area for the scoreboard black rectangle
+// Reserve bottom HUD area
 const float HUD_HEIGHT = 112.0f;
 
-void display_background(RenderWindow&, Sprite&, RectangleShape&);
-void draw_level(RenderWindow&, Sprite&, Texture&, Texture[], int, Texture&,
+void display_background(RenderWindow&, Sprite&, Sprite&);
+void draw_level(RenderWindow&, Sprite&, Texture&, Texture&,
                 float[][MAX_PIECES][5], int[], int);
 void play_hit_sound(Sound&);
 bool check_solid_collision(float[][MAX_PIECES][5], int[], int, float, float, float, float);
@@ -26,38 +26,78 @@ float find_ceiling(float[][MAX_PIECES][5], int[], int, float, float, float, floa
 bool find_ladder(float[][MAX_PIECES][5], int[], int, float, float&, float&, float&);
 float spawn_right_of_quinn_x(float, int, int, int, int, int&);
 
-void player_kneel(float&, int&, const int, const int, bool&, bool, float, int, int, bool, float[][MAX_PIECES][5], int[]);
+void player_kneel(float&, int&, const int, const int, bool&, bool, bool, float, int, int, bool, float[][MAX_PIECES][5], int[]);
 void player_movement(float&, float&, const int, float&, bool&, bool, bool&, bool&, bool&, bool&, Sound&, const float, const float, const int, int&, const int, bool&, float[][MAX_PIECES][5], int[]);
 void player_gravity(float&, float&, bool&, Sound&, const float, const float, const int, float, int, int, bool&, float[][MAX_PIECES][5], int[]);
-void update_player_whip(bool&, bool&, int&, int&, const int, Sound&);
-void update_player_sprite(Sprite&, Texture&, Texture&, Texture&, Texture&, bool, bool, bool, bool, int, int&, int&, const int, int&, int&, int&);
-void update_whip_hitbox(bool, bool, bool, bool, int, float, float, int, int, bool&, float&, float&, float&, float&);
+void update_player_whip(bool&, bool, bool&, int&, int&, const int, Sound&);
+void update_player_shoot(bool&, bool, bool, bool&, bool&, int&, int&, const int, int&, Sound&);
+void update_player_sprite(Sprite&, Texture&, Texture&, Texture&, Texture&, Texture&, Texture&, Texture&, Texture&, bool, bool, bool, bool, int, bool, int, bool, int, int, bool, float, int&, int&, int&, int&, const int, int&, int&, int&);
+void update_whip_hitbox(bool, bool, bool, bool, int, float, float, int, int, bool&, float&, float&, float&, float&, bool);
 void check_whip_hits(bool, float, float, float, float, int,
-                     float[], float[], int[], bool[], bool[], const int, int, int,
-                     float[], float[], int[], bool[], bool[], const int, int, int,
-                     float[], float[], int[], bool[], bool[], const int, int, int,
-                     float[], float[], float[], int[], int[], int[], bool[], int&, const int,
+                     float[], float[], int[], bool[], int[], int[], const int, int, int,
+                     float[], float[], int[], bool[], int[], const int, int, int,
+                     float[], float[], int[], bool[], int[], const int, int, int,
+                     float[], float[], float[], int[], int[], int[], int[], bool[], int&, const int,
                      Sound&);
 
-void init_crawlers(bool[], bool[], const int);
-void spawn_next_crawler(int&, int&, float, int, float[], float[], float[], float[], int[], bool[], bool[], bool[], bool[], const int, const int, const int, const int, const int);
-void update_crawlers(float[], float[], float[], float[], int[], bool[], bool[], bool[], bool[], const int, const int, const int, const float, const float, const int, const int, float[][MAX_PIECES][5], int[]);
-void display_crawlers(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], bool[], bool[], const int, const int, const int, const float);
+void init_bullets(bool[], const int);
+void spawn_magnum_bullet(float[], float[], float[], int[], bool[], const int, float, float, int, int, bool, int, const float);
+void update_magnum_bullets(float[], float[], float[], int[], bool[], const int, const float, const float, const int, const float,
+                           float[], float[], int[], bool[], int[], int[], const int, int, int,
+                           float[], float[], int[], bool[], int[], const int, int, int,
+                           float[], float[], int[], bool[], int[], const int, int, int,
+                           float[], float[], float[], int[], int[], int[], int[], bool[], int&, const int,
+                           float[][MAX_PIECES][5], int[], Sound&);
+void display_magnum_bullets(RenderWindow&, float[], float[], int[], bool[], const int, int, float, float);
 
-void init_blue_enemies(bool[], bool[], const int);
-void spawn_next_blue_enemy(int&, int&, float, int, float[], float[], float[], float[], int[], int[], bool[], bool[], bool[], bool[], const int, const int, const int, const int, const int);
-void update_blue_enemies(float, float[], float[], float[], float[], int[], int[], bool[], bool[], bool[], bool[], const int, const int, const int, const float, const float, const int, const int, float[][MAX_PIECES][5], int[]);
-void display_blue_enemies(RenderWindow&, Sprite&, Texture&, Texture&, float[], float[], int[], bool[], bool[], bool[], bool[], const int, const int, const int, const float);
+void init_crawlers(bool[], int[], int[], const int, const int);
+void spawn_next_crawler(int&, int&, float, int, float[], float[], float[], float[], int[], bool[], bool[], int[], int[], const int, const int, const int, const int, const int, const int);
+void update_crawlers(float[], float[], float[], float[], int[], bool[], bool[], int[], const int, const int, const int, const float, const float, const float, const int, float[][MAX_PIECES][5], int[],
+                     float[], float[], float[], int[], int[], bool[], int&, const int);
+void display_crawlers(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], int[], const int, const int, const int, const float);
 
-void init_flying_insects(bool[], bool[], const int);
-void spawn_next_flying_insect(int&, int&, float, int, float[], float[], float[], float[], float[], int[], bool[], bool[], bool[], const int, const int, const int, const int, const int, const int);
-void update_flying_insects(float[], float[], float[], float[], float[], int[], bool[], bool[], bool[], const int, const int, const int, const int, const int, const int);
-void display_flying_insects(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], bool[], bool[], const int, const int, const int, const float);
+void init_blue_enemies(bool[], int[], const int, const int);
+void spawn_next_blue_enemy(int&, int&, float, int, float[], float[], float[], float[], int[], int[], bool[], bool[], int[], const int, const int, const int, const int, const int, const int);
+void update_blue_enemies(float[], float[], float[], float[], int[], int[], bool[], bool[], const int, const int, const int, const float, const float, const float, const int, float[][MAX_PIECES][5], int[]);
+void display_blue_enemies(RenderWindow&, Sprite&, Texture&, Texture&, float[], float[], int[], bool[], bool[], const int, const int, const int, const float);
 
-void init_coins(bool[], int[], int[], int[], const int);
-void spawn_coin(float[], float[], float[], int[], int[], int[], bool[], int&, const int, float, float);
-void update_coins(float[], float[], float[], int[], int[], int[], bool[], const int, const float, const int, const float, float, float, int, int, int&, Sound&, float[][MAX_PIECES][5], int[]);
-void display_coins(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], const int, const int, const int, const float);
+void init_flying_insects(bool[], int[], const int, const int);
+void spawn_next_flying_insect(int&, int&, float, int, float[], float[], float[], float[], float[], int[], bool[], int[], const int, const int, const int, const int, const int, const int, const int);
+void update_flying_insects(float[], float[], float[], float[], float[], int[], bool[], const int, const int, const int, const float, const int, const int);
+void display_flying_insects(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], const int, const int, const int, const float);
+
+void init_coins(bool[], int[], int[], int[], int[], const int);
+void spawn_coin(float[], float[], float[], int[], int[], int[], int[], bool[], int&, const int, float, float, int);
+void update_coins(float[], float[], float[], int[], int[], int[], int[], bool[], const int, const float, const int, const float, float, float, int, int, Sound&, int&, float[][MAX_PIECES][5], int[]);
+void display_coins(RenderWindow&, Sprite&, Texture&, float[], float[], int[], int[], bool[], const int, const int, const int, const int, const float);
+
+void init_refills(bool[], int[], int[], const int);
+void spawn_refill(float[], float[], float[], int[], int[], bool[], int&, const int, float, float, int);
+void update_refills(float[], float[], float[], int[], int[], bool[], const int, const float, const int,
+                    float, float, int, int, int&, const int, int&, Sound&, float[][MAX_PIECES][5], int[]);
+void display_refills(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], const int, int);
+
+void init_level_powerups(float[], float[], float[], int[], int[], int[], bool[], const int, const int);
+void update_level_powerups(float[], float[], float[], int[], int[], int[], bool[], const int, const float, const int,
+                           float, float, int, int, int&, int&, int&, bool, Sound&, float[][MAX_PIECES][5], int[]);
+void display_level_powerups(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], const int, int, float);
+
+// Bottom HUD (NES VICE style)
+void number_to_text(int, int, char[]);
+void draw_hud_text(RenderWindow&, Font&, const char[], float, float, unsigned int);
+void draw_hud_rect(RenderWindow&, float, float, float, float, Color);
+void draw_hud_bar(RenderWindow&, float, float, int, int, Color, Color, float, float);
+void display_hud(RenderWindow&, Font&, bool, Sprite&, Texture&, Texture&, Texture&, Texture&, const int, const int, int, int, int, int, int, int, int, int, const int, float, float);
+
+void detonate_grenade(int g, float grenade_x[], float grenade_y[], float grenade_w, float grenade_h,
+                      int grenade_screen[], bool grenade_exploding[], int grenade_blast_timer[],
+                      const float blast_radius, const int blast_damage,
+                      float crawler_x[], float crawler_y[], int crawler_screen[], bool crawler_alive[], int crawler_hp[], int crawler_death_timer[], const int max_crawlers, int crawler_width, int crawler_height,
+                      float blue_x[], float blue_y[], int blue_screen[], bool blue_alive[], int blue_hp[], const int max_blue_enemies, int blue_width, int blue_height,
+                      float insect_x[], float insect_y[], int insect_screen[], bool insect_alive[], int insect_hp[], const int max_insects, int insect_width, int insect_height,
+                      float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], int& coin_next_slot, const int max_coins,
+                      Sound& grenade_explosion_sound);
+
 
 int main() {
     srand((unsigned int)time(0));
@@ -71,9 +111,7 @@ int main() {
     // 4 = raised solid block platform made from Data/block1.png
     // 6 = climbable ladder made from Data/lv_ladder.png
     // Format: { type, x_tiles, y_tiles, width_tiles, height_tiles }
-    // Ground top is y=24*TILE (672px). The infographic/HUD area begins at y=784px.
-    // Each screen has strictly 2 block layers above the floor, an open centre,
-    // and no top-right blocks.
+    // Ground top is y=24*TILE (672px). The bottom HUD bar begins at y=784px.
     int piece_count[4] = { 5, 6, 5, 6 };
     float level_data[4][MAX_PIECES][5] = {
         {   // SCREEN 1: 2 Block Layers Above Floor (y=18.2 & y=12.8), No Top-Right Blocks
@@ -112,43 +150,38 @@ int main() {
     const int ground_y = (int)(24 * TILE); // 672px (direct ground coordinates)
     const float respawn_x = 90.0f;
 
-    // Black scoreboard bar at the bottom of the screen
-    RectangleShape hud_bar(Vector2f((float)screen_x, HUD_HEIGHT));
-    hud_bar.setPosition(0.0f, playfield_bottom);
-    hud_bar.setFillColor(Color::Black);
+    // Dark rectangle background for the entire bottom HUD area.
+    // Uses an SFML RectangleShape; no Image or generated texture is needed.
+    const float hud_top = (float)(ground_y + TILE);
+    Texture dark_rec_texture;
+    if (!dark_rec_texture.loadFromFile("Data/dark_rec.png")) {
+        cerr << "Failed to load Data/dark_rec.png" << endl;
+    }
+    Sprite dark_rec_sprite(dark_rec_texture);
+    const unsigned int dark_rec_width = dark_rec_texture.getSize().x;
+    const unsigned int dark_rec_height = dark_rec_texture.getSize().y;
+    if (dark_rec_width > 0 && dark_rec_height > 0) {
+        dark_rec_sprite.setScale((float)screen_x / (float)dark_rec_width,
+                                 ((float)screen_y - hud_top) / (float)dark_rec_height);
+    }
+    dark_rec_sprite.setPosition(0.0f, hud_top);
 
     Texture bg_texture;
     bg_texture.loadFromFile("Data/bg.png");
     Sprite bg_sprite(bg_texture);
-    Vector2u bg_size = bg_texture.getSize();
-    if (bg_size.x > 0 && bg_size.y > 0) {
-        const float bg_scale = max((float)screen_x / (float)bg_size.x,
-                                   playfield_bottom / (float)bg_size.y);
-        bg_sprite.setScale(bg_scale, bg_scale);
-        bg_sprite.setPosition(((float)screen_x - bg_size.x * bg_scale) * 0.5f,
-                              (playfield_bottom - bg_size.y * bg_scale) * 0.5f);
-    }
+    const unsigned int bg_width = bg_texture.getSize().x;
+    const unsigned int bg_height = bg_texture.getSize().y;
+    const float bg_scale = max((float)screen_x / (float)bg_width,
+                               playfield_bottom / (float)bg_height);
+    bg_sprite.setScale(bg_scale, bg_scale);
+    bg_sprite.setPosition(((float)screen_x - bg_width * bg_scale) * 0.5f,
+                          (playfield_bottom - bg_height * bg_scale) * 0.5f);
 
     Texture block_texture;
     Texture ladder_texture;
 
     block_texture.loadFromFile("Data/block1.png");
     ladder_texture.loadFromFile("Data/lv_ladder.png");
-
-    const int pillar_texture_count = 15;
-    Texture pillar_textures[pillar_texture_count];
-    const char* pillar_files[pillar_texture_count] = {
-        "Data/1_green.png", "Data/1_lightblue.png", "Data/1_orange.png",
-        "Data/1_purple.png", "Data/1_red.png",
-        "Data/2_green.png", "Data/2_lightblue.png", "Data/2_orange.png",
-        "Data/2_purple.png", "Data/2_red.png",
-        "Data/3_Green.png", "Data/3_lightblue.png", "Data/3_orange.png",
-        "Data/3_purple.png", "Data/3_red.png"
-    };
-    for (int i = 0; i < pillar_texture_count; ++i) {
-        pillar_textures[i].loadFromFile(pillar_files[i]);
-    }
-
     ladder_texture.setRepeated(true);
 
     Sprite level_sprite;
@@ -169,6 +202,13 @@ int main() {
     Sound whip_sound(whip_buffer);
     whip_sound.setVolume(50);
 
+    SoundBuffer magnum_buffer;
+    if (!magnum_buffer.loadFromFile("Data/gunshot.wav")) {
+        magnum_buffer.loadFromFile("Data/whip.wav");
+    }
+    Sound magnum_sound(magnum_buffer);
+    magnum_sound.setVolume(65);
+
     SoundBuffer coin_buffer;
     coin_buffer.loadFromFile("Data/collect.wav");
     Sound coin_sound(coin_buffer);
@@ -179,10 +219,19 @@ int main() {
     const int kneel_height = 68;
     const int player_width = 48;
     int player_height = stand_height;
-    int score = 0;
     int current_screen = 1;
     const int max_screens = 4;
     bool is_on_ladder = false;
+
+    // Health & Power-up state (Pages 11-12)
+    const int base_max_hp = 100;
+    int player_hp = base_max_hp;
+    int player_invuln_timer = 0;
+    int screen_transition_timer = 0; // brief visual cue when moving between level screens
+    const int screen_transition_duration = 12;
+    int damage_reduction_timer = 0; // Chicken: 75% incoming damage reduction for 4s (240 frames)
+    int time_dilation_timer = 0;    // Clock: enemies & bullets move at 50% speed for 7s (420 frames)
+    int magnum_boost_timer = 0;     // Refill: temporary 2x damage boost for .44 Magnum
 
     float player_x = 90.0f;
     float player_y = (float)(ground_y - stand_height);
@@ -200,6 +249,7 @@ int main() {
     bool was_against_wall = false;
     bool jump_key_released = true;
 
+    // Plasma Whip state (Key: Q)
     bool is_whipping = false;
     bool was_q_pressed = false;
     int whip_frame = 0;
@@ -212,11 +262,40 @@ int main() {
     float whip_box_w = 0.0f;
     float whip_box_h = 0.0f;
 
-    Texture run_texture, stand_whip_texture, run_whip_texture, crouch_whip_texture;
+    // .44 Magnum Revolver state (Key: E — 10 Bullets Only per Level, 10 HP Base Damage)
+    const int max_magnum_ammo = 10;
+    int magnum_ammo = max_magnum_ammo;
+    const int magnum_base_damage = 10;
+
+    bool is_shooting = false;
+    bool was_e_pressed = false;
+    bool bullet_spawned_this_shot = false;
+    int shoot_frame = 0;
+    int shoot_timer = 0;
+    const int shoot_delay = 6;
+
+    const int max_bullets = 10;
+    float bullet_x[max_bullets], bullet_y[max_bullets], bullet_vx[max_bullets];
+    int bullet_screen[max_bullets];
+    bool bullet_active[max_bullets];
+    const float bullet_width = 14.0f;
+    const float bullet_height = 6.0f;
+    const float bullet_speed = 16.0f;
+    init_bullets(bullet_active, max_bullets);
+
+    Texture run_texture, stand_whip_texture, run_whip_texture, crouch_whip_texture, stand_shoot_texture;
     run_texture.loadFromFile("Data/run.png");
     stand_whip_texture.loadFromFile("Data/stand_whip.png");
     run_whip_texture.loadFromFile("Data/run_whip.png");
     crouch_whip_texture.loadFromFile("Data/crouch_whip.png");
+    stand_shoot_texture.loadFromFile("Data/stand_shoot.png");
+
+    // Ladder animations: climbing (6 x 28x47 cells) and whipping on a ladder (5 x 50x47 cells)
+    Texture ladder_climb_texture, ladder_whip_texture;
+    ladder_climb_texture.loadFromFile("Data/ladder_climb.png");
+    ladder_whip_texture.loadFromFile("Data/ladder_whip.png");
+    int ladder_step = 2;
+    int ladder_timer = 0;
 
     int run_step = 0;
     int anim_timer = 0;
@@ -231,16 +310,14 @@ int main() {
     player_sprite.setScale(player_scale, player_scale);
 
     // Initial delay before enemies start spawning sequentially across the stage
-    const int initial_enemy_delay = 300; // 5 seconds at 60 FPS
+    const int initial_enemy_delay = 450;
     int elapsed_frames = 0;
 
-    // 1. Spiked Crawler setup (exactly 4 across the stage iteration)
+    // 1. Spiked Crawler setup (exactly 4 across the stage iteration, 10 HP each)
     Texture crawler_texture;
     crawler_texture.loadFromFile("Data/spiked_crawler.png");
     int raw_crawler_width = (int)crawler_texture.getSize().x;
     int raw_crawler_height = (int)crawler_texture.getSize().y;
-    if (raw_crawler_width <= 0) raw_crawler_width = 26;
-    if (raw_crawler_height <= 0) raw_crawler_height = 24;
 
     const float crawler_scale = ((float)stand_height / (float)raw_crawler_height) * 0.78f;
     const int crawler_width = (int)(raw_crawler_width * crawler_scale + 0.5f);
@@ -248,21 +325,20 @@ int main() {
     Sprite crawler_sprite(crawler_texture);
 
     const int max_crawlers = 4;
+    const int crawler_max_hp = 10;
     float crawler_x[max_crawlers], crawler_y[max_crawlers], crawler_vx[max_crawlers], crawler_vy[max_crawlers];
-    int crawler_screen[max_crawlers];
-    bool crawler_alive[max_crawlers], crawler_gone[max_crawlers], crawler_facing_right[max_crawlers], crawler_on_ground[max_crawlers];
+    int crawler_screen[max_crawlers], crawler_hp[max_crawlers], crawler_death_timer[max_crawlers];
+    bool crawler_alive[max_crawlers], crawler_on_ground[max_crawlers];
     int crawler_spawned_count = 0;
     int crawler_spawn_timer = 0;
-    init_crawlers(crawler_alive, crawler_gone, max_crawlers);
+    init_crawlers(crawler_alive, crawler_hp, crawler_death_timer, max_crawlers, crawler_max_hp);
 
-    // 2. Blue Jumping Enemy setup (exactly 5 across the stage iteration)
+    // 2. Blue Jumping Enemy setup (exactly 5 across the stage iteration, 20 HP each)
     Texture blue_stand_texture, blue_jump_texture;
     blue_stand_texture.loadFromFile("Data/blue_jumping_enemy_1.png");
     blue_jump_texture.loadFromFile("Data/blue_jumping_enemy_2.png");
     int raw_blue_width = (int)blue_stand_texture.getSize().x;
     int raw_blue_height = (int)blue_stand_texture.getSize().y;
-    if (raw_blue_width <= 0) raw_blue_width = 18;
-    if (raw_blue_height <= 0) raw_blue_height = 32;
 
     const float blue_scale = ((float)stand_height / (float)raw_blue_height) * 0.92f;
     const int blue_width = (int)(raw_blue_width * blue_scale + 0.5f);
@@ -270,20 +346,19 @@ int main() {
     Sprite blue_sprite(blue_stand_texture);
 
     const int max_blue_enemies = 5;
+    const int blue_max_hp = 20;
     float blue_x[max_blue_enemies], blue_y[max_blue_enemies], blue_vx[max_blue_enemies], blue_vy[max_blue_enemies];
-    int blue_jump_timer[max_blue_enemies], blue_screen[max_blue_enemies];
-    bool blue_alive[max_blue_enemies], blue_gone[max_blue_enemies], blue_facing_right[max_blue_enemies], blue_on_ground[max_blue_enemies];
+    int blue_jump_timer[max_blue_enemies], blue_screen[max_blue_enemies], blue_hp[max_blue_enemies];
+    bool blue_alive[max_blue_enemies], blue_on_ground[max_blue_enemies];
     int blue_spawned_count = 0;
     int blue_spawn_timer = 35;
-    init_blue_enemies(blue_alive, blue_gone, max_blue_enemies);
+    init_blue_enemies(blue_alive, blue_hp, max_blue_enemies, blue_max_hp);
 
-    // 3. Flying Insect setup (exactly 6 across the stage iteration)
+    // 3. Flying Insect setup (exactly 6 across the stage iteration, 10 HP each)
     Texture insect_texture;
     insect_texture.loadFromFile("Data/flying_insect.png");
     int raw_insect_width = (int)insect_texture.getSize().x;
     int raw_insect_height = (int)insect_texture.getSize().y;
-    if (raw_insect_width <= 0) raw_insect_width = 24;
-    if (raw_insect_height <= 0) raw_insect_height = 18;
 
     const float insect_scale = ((float)stand_height / (float)raw_insect_height) * 0.52f;
     const int insect_width = (int)(raw_insect_width * insect_scale + 0.5f);
@@ -291,20 +366,19 @@ int main() {
     Sprite insect_sprite(insect_texture);
 
     const int max_insects = 6;
+    const int insect_max_hp = 10;
     float insect_x[max_insects], insect_y[max_insects], insect_base_y[max_insects], insect_vx[max_insects], insect_wave_angle[max_insects];
-    int insect_screen[max_insects];
-    bool insect_alive[max_insects], insect_gone[max_insects], insect_facing_right[max_insects];
+    int insect_screen[max_insects], insect_hp[max_insects];
+    bool insect_alive[max_insects];
     int insect_spawned_count = 0;
     int insect_spawn_timer = 35;
-    init_flying_insects(insect_alive, insect_gone, max_insects);
+    init_flying_insects(insect_alive, insect_hp, max_insects, insect_max_hp);
 
     // Coin setup
     Texture coin_texture;
     coin_texture.loadFromFile("Data/coin_flip_96x16.png");
     int raw_coin_sheet_w = (int)coin_texture.getSize().x;
     int raw_coin_sheet_h = (int)coin_texture.getSize().y;
-    if (raw_coin_sheet_w <= 0) raw_coin_sheet_w = 96;
-    if (raw_coin_sheet_h <= 0) raw_coin_sheet_h = 16;
 
     const int coin_frame_w = raw_coin_sheet_w / 6;
     const int coin_frame_h = raw_coin_sheet_h;
@@ -315,10 +389,106 @@ int main() {
 
     const int max_coins = 32;
     float coin_x[max_coins], coin_y[max_coins], coin_vy[max_coins];
-    int coin_frame[max_coins], coin_anim_timer[max_coins], coin_pickup_delay[max_coins];
+    int coin_screen[max_coins], coin_frame[max_coins], coin_anim_timer[max_coins], coin_pickup_delay[max_coins];
     bool coin_active[max_coins];
     int coin_next_slot = 0;
-    init_coins(coin_active, coin_frame, coin_anim_timer, coin_pickup_delay, max_coins);
+    init_coins(coin_active, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, max_coins);
+    for (int i = 0; i < max_coins; ++i) coin_active[i] = false;
+
+    // Existing refill artwork is the Spiked Crawler reward (Page 11: Ammo Drop / Refill)
+    Texture refill_texture;
+    refill_texture.loadFromFile("Data/refill.png");
+    Sprite refill_sprite(refill_texture);
+    const int max_refills = 16;
+    float refill_x[max_refills], refill_y[max_refills], refill_vy[max_refills];
+    int refill_screen[max_refills], refill_pickup_delay[max_refills];
+    bool refill_active[max_refills];
+    int refill_next_slot = 0;
+    init_refills(refill_active, refill_screen, refill_pickup_delay, max_refills);
+
+    // Clock & Chicken Power-Ups (Pages 11-12: 2 of each generating randomly per level with identical spawn/lifetime instructions)
+    Texture clock_texture, chicken_texture;
+    clock_texture.loadFromFile("Data/clock.png");
+    chicken_texture.loadFromFile("Data/chicken.png");
+    Sprite clock_sprite(clock_texture), chicken_sprite(chicken_texture);
+
+    const int max_clocks = 2;
+    float clock_x[max_clocks], clock_y[max_clocks], clock_vy[max_clocks];
+    int clock_screen[max_clocks], clock_spawn_delay[max_clocks], clock_life_timer[max_clocks];
+    bool clock_active[max_clocks];
+    init_level_powerups(clock_x, clock_y, clock_vy, clock_screen, clock_spawn_delay, clock_life_timer, clock_active, max_clocks, max_screens);
+
+    const int max_chickens = 2;
+    float chicken_x[max_chickens], chicken_y[max_chickens], chicken_vy[max_chickens];
+    int chicken_screen[max_chickens], chicken_spawn_delay[max_chickens], chicken_life_timer[max_chickens];
+    bool chicken_active[max_chickens];
+    init_level_powerups(chicken_x, chicken_y, chicken_vy, chicken_screen, chicken_spawn_delay, chicken_life_timer, chicken_active, max_chickens, max_screens);
+
+    // Grenades use Data/grenade.png (3 frames via IntRect), Data/crouch_throw.png (4 frames via IntRect),
+    // Data/explosion_impact.png (via IntRect), and Data/explosion.wav (3 per level).
+    Texture grenade_texture, crouch_throw_texture, explosion_texture;
+    SoundBuffer grenade_explosion_buffer;
+    grenade_explosion_buffer.loadFromFile("Data/explosion.wav");
+    Sound grenade_explosion_sound(grenade_explosion_buffer);
+    grenade_explosion_sound.setVolume(75);
+    grenade_texture.loadFromFile("Data/grenade.png");
+    crouch_throw_texture.loadFromFile("Data/crouch_throw.png");
+    explosion_texture.loadFromFile("Data/explosion_impact.png");
+    Sprite grenade_sprite(grenade_texture), explosion_sprite(explosion_texture);
+
+    const int max_grenades = 3;
+    int grenades_left = max_grenades;
+    float grenade_x[max_grenades], grenade_y[max_grenades], grenade_vx[max_grenades], grenade_vy[max_grenades];
+    float grenade_angle[max_grenades];
+    int grenade_screen[max_grenades], grenade_fuse[max_grenades], grenade_blast_timer[max_grenades], grenade_air_timer[max_grenades];
+    bool grenade_active[max_grenades], grenade_exploding[max_grenades], grenade_landed[max_grenades];
+    for (int i = 0; i < max_grenades; ++i) {
+        grenade_active[i] = false;
+        grenade_exploding[i] = false;
+        grenade_landed[i] = false;
+        grenade_angle[i] = 0.0f;
+        grenade_fuse[i] = grenade_blast_timer[i] = grenade_air_timer[i] = 0;
+    }
+
+    // Increased grenade blast radius, blast duration, and throw distance
+    const float grenade_w = 22.0f;
+    const float grenade_h = 22.0f;
+    const float grenade_blast_radius = 300.0f;
+    const int grenade_blast_damage = 40;
+    const int grenade_blast_duration = 110;
+    const int grenade_throw_frame_delay = 18;
+    const int grenade_throw_total_frames = 4 * grenade_throw_frame_delay; // 72 frames
+
+    bool was_g_pressed = false;
+    bool is_grenade_throwing = false;
+    int grenade_throw_timer = 0;
+    bool grenade_spawned_this_throw = false;
+    bool grenade_throw_facing_right = true;
+
+    // ===== Bottom HUD state (NES VICE layout) =====
+    Font hud_font;
+    bool hud_font_loaded = hud_font.loadFromFile("Data/PressStart2P-Regular.ttf");
+    if (!hud_font_loaded) hud_font_loaded = hud_font.loadFromFile("Data/PressStart2P-Regular.otf");
+    Texture hud_weapon_texture, hud_bullet_texture;
+    hud_weapon_texture.loadFromFile("Data/bottom_images.png");   // whip | .44 Magnum | grenade boxes, 3 equal cells
+    hud_bullet_texture.loadFromFile("Data/bullet.png");
+    Sprite hud_sprite;
+
+    int score = 0;
+    int coins_collected = 0;
+    int prev_coins_collected = 0;
+    int player_lives = 2;                          // spare lives, shown as "P2"
+    const int level_time_seconds = 300;
+    int level_time_frames = level_time_seconds * 60; // 60 FPS
+    int selected_weapon = 0;                       // 0 = Plasma Whip, 1 = .44 Magnum, 2 = Grenades
+    const int score_per_crawler = 100;
+    const int score_per_blue = 200;
+    const int score_per_insect = 150;
+    const int score_per_coin = 100;
+    int prev_crawler_hp[max_crawlers], prev_blue_hp[max_blue_enemies], prev_insect_hp[max_insects];
+    for (int i = 0; i < max_crawlers; ++i) prev_crawler_hp[i] = crawler_hp[i];
+    for (int i = 0; i < max_blue_enemies; ++i) prev_blue_hp[i] = blue_hp[i];
+    for (int i = 0; i < max_insects; ++i) prev_insect_hp[i] = insect_hp[i];
 
     Event event;
     while (window.isOpen()) {
@@ -334,149 +504,495 @@ int main() {
         }
 
         elapsed_frames++;
+        if (player_invuln_timer > 0) player_invuln_timer--;
+        if (screen_transition_timer > 0) screen_transition_timer--;
+        if (damage_reduction_timer > 0) damage_reduction_timer--;
+        if (time_dilation_timer > 0) time_dilation_timer--;
+        if (magnum_boost_timer > 0) magnum_boost_timer--;
 
-        player_kneel(player_y, player_height, stand_height, kneel_height, is_kneeling, on_ground, player_x, player_width, current_screen, is_on_ladder, level_data, piece_count);
-        player_movement(player_x, player_y, player_height, velocity_y, on_ground, is_kneeling, facing_right, is_moving, was_against_wall, jump_key_released, hit_sound, walk_speed, jump_velocity, player_width, current_screen, max_screens, is_on_ladder, level_data, piece_count);
+        const float time_scale = (time_dilation_timer > 0) ? 0.5f : 1.0f;
+        const int current_magnum_damage = (magnum_boost_timer > 0) ? (magnum_base_damage * 2) : magnum_base_damage;
+
+        player_kneel(player_y, player_height, stand_height, kneel_height, is_kneeling, on_ground, is_grenade_throwing, player_x, player_width, current_screen, is_on_ladder, level_data, piece_count);
+        if (!is_grenade_throwing) {
+            player_movement(player_x, player_y, player_height, velocity_y, on_ground, is_kneeling, facing_right, is_moving, was_against_wall, jump_key_released, hit_sound, walk_speed, jump_velocity, player_width, current_screen, max_screens, is_on_ladder, level_data, piece_count);
+        } else {
+            facing_right = grenade_throw_facing_right;
+            is_moving = false;
+        }
 
         if (current_screen != prev_screen) {
+            screen_transition_timer = screen_transition_duration;
             is_on_ladder = false;
-            init_coins(coin_active, coin_frame, coin_anim_timer, coin_pickup_delay, max_coins);
-
-            // If Quinn moved forward to a new screen, bring any unkilled enemies
-            // from earlier screens ahead to Quinn's right so Quinn never has to go back.
-            if (current_screen > prev_screen) {
-                for (int i = 0; i < max_crawlers; i++) {
-                    if (crawler_alive[i] && !crawler_gone[i] && crawler_screen[i] < current_screen) {
-                        int target_scr = current_screen;
-                        crawler_x[i] = spawn_right_of_quinn_x(player_x, player_width, crawler_width, current_screen, max_screens, target_scr);
-                        crawler_screen[i] = target_scr;
-                        crawler_y[i] = (float)(-crawler_height);
-                        crawler_vy[i] = 0.0f;
-                        crawler_on_ground[i] = false;
-                        crawler_vx[i] = -2.4f;
-                        crawler_facing_right[i] = false;
-                    }
-                }
-                for (int i = 0; i < max_blue_enemies; i++) {
-                    if (blue_alive[i] && !blue_gone[i] && blue_screen[i] < current_screen) {
-                        int target_scr = current_screen;
-                        blue_x[i] = spawn_right_of_quinn_x(player_x, player_width, blue_width, current_screen, max_screens, target_scr);
-                        blue_screen[i] = target_scr;
-                        blue_y[i] = (float)(-blue_height);
-                        blue_vx[i] = 0.0f;
-                        blue_vy[i] = 0.0f;
-                        blue_on_ground[i] = false;
-                        blue_facing_right[i] = false;
-                        blue_jump_timer[i] = 20 + rand() % 35;
-                    }
-                }
-                for (int i = 0; i < max_insects; i++) {
-                    if (insect_alive[i] && !insect_gone[i] && insect_screen[i] < current_screen) {
-                        insect_screen[i] = current_screen;
-                        insect_x[i] = (float)(screen_x - insect_width);
-                        insect_vx[i] = -3.2f;
-                        insect_facing_right[i] = false;
-                    }
-                }
-            }
+            init_bullets(bullet_active, max_bullets);
         }
 
         player_gravity(player_y, velocity_y, on_ground, hit_sound, gravity, terminal_velocity, player_height, player_x, player_width, current_screen, is_on_ladder, level_data, piece_count);
 
-        if (player_y > playfield_bottom + 40.0f) {
-            player_x = respawn_x;
-            float safe_floor = find_floor(level_data, piece_count, current_screen, respawn_x, respawn_x + player_width, 0.0f, playfield_bottom);
-            if (safe_floor < 0.0f) safe_floor = (float)ground_y;
-            player_y = safe_floor - player_height;
-            velocity_y = 0.0f;
-            on_ground = true;
-            is_on_ladder = false;
-            play_hit_sound(hit_sound);
-        }
-
-        update_player_whip(is_whipping, was_q_pressed, whip_frame, whip_timer, whip_delay, whip_sound);
-        update_whip_hitbox(is_whipping, is_kneeling, on_ground, facing_right, whip_frame, player_x, player_y, player_width, player_height, whip_hitbox_active, whip_box_x, whip_box_y, whip_box_w, whip_box_h);
+        update_player_whip(is_whipping, is_shooting, was_q_pressed, whip_frame, whip_timer, whip_delay, whip_sound);
+        update_whip_hitbox(is_whipping, is_kneeling, on_ground, facing_right, whip_frame, player_x, player_y, player_width, player_height, whip_hitbox_active, whip_box_x, whip_box_y, whip_box_w, whip_box_h, is_on_ladder);
 
         check_whip_hits(whip_hitbox_active, whip_box_x, whip_box_y, whip_box_w, whip_box_h, current_screen,
-                        crawler_x, crawler_y, crawler_screen, crawler_alive, crawler_gone, max_crawlers, crawler_width, crawler_height,
-                        blue_x, blue_y, blue_screen, blue_alive, blue_gone, max_blue_enemies, blue_width, blue_height,
-                        insect_x, insect_y, insect_screen, insect_alive, insect_gone, max_insects, insect_width, insect_height,
-                        coin_x, coin_y, coin_vy, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
+                        crawler_x, crawler_y, crawler_screen, crawler_alive, crawler_hp, crawler_death_timer, max_crawlers, crawler_width, crawler_height,
+                        blue_x, blue_y, blue_screen, blue_alive, blue_hp, max_blue_enemies, blue_width, blue_height,
+                        insect_x, insect_y, insect_screen, insect_alive, insect_hp, max_insects, insect_width, insect_height,
+                        coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
                         hit_sound);
+
+        update_player_shoot(is_shooting, is_whipping, is_on_ladder, was_e_pressed,
+                            bullet_spawned_this_shot, shoot_frame, shoot_timer, shoot_delay,
+                            magnum_ammo, magnum_sound);
+
+        // G starts a single crouch-and-throw sequence in Quinn's current facing direction.
+        bool g_pressed = Keyboard::isKeyPressed(Keyboard::G);
+        if (g_pressed && !was_g_pressed && !is_grenade_throwing && !is_whipping &&
+            !is_shooting && !is_on_ladder && grenades_left > 0) {
+            if (Keyboard::isKeyPressed(Keyboard::Left)) facing_right = false;
+            else if (Keyboard::isKeyPressed(Keyboard::Right)) facing_right = true;
+
+            is_grenade_throwing = true;
+            grenade_throw_timer = 0;
+            grenade_spawned_this_throw = false;
+            grenade_throw_facing_right = facing_right;
+            is_moving = false;
+            grenades_left--;
+        }
+        was_g_pressed = g_pressed;
+
+        if (is_grenade_throwing) {
+            grenade_throw_timer++;
+            // Spawn the grenade on frame 2 (arm extended forward) with increased range
+            if (grenade_throw_timer == grenade_throw_frame_delay * 2 && !grenade_spawned_this_throw) {
+                for (int g = 0; g < max_grenades; ++g) {
+                    if (grenade_active[g]) continue;
+                    grenade_active[g] = true;
+                    grenade_exploding[g] = false;
+                    grenade_landed[g] = false;
+                    grenade_screen[g] = current_screen;
+                    grenade_x[g] = grenade_throw_facing_right ? (player_x + player_width + 4.0f) : (player_x - grenade_w - 4.0f);
+                    grenade_y[g] = player_y + player_height - 46.0f;
+                    grenade_vx[g] = grenade_throw_facing_right ? 12.5f : -12.5f;
+                    grenade_vy[g] = -9.5f;
+                    grenade_angle[g] = 0.0f;
+                    grenade_air_timer[g] = 0;
+                    grenade_fuse[g] = 120;
+                    grenade_blast_timer[g] = 0;
+                    grenade_spawned_this_throw = true;
+                    break;
+                }
+            }
+            if (grenade_throw_timer >= grenade_throw_total_frames) {
+                is_grenade_throwing = false;
+                grenade_throw_timer = 0;
+            }
+        }
+
+        // Shoot animation: frame 0 = aim, frame 1 = fire (muzzle flash), frame 2 = recoil
+        if (is_shooting && shoot_frame == 1 && !bullet_spawned_this_shot) {
+            spawn_magnum_bullet(bullet_x, bullet_y, bullet_vx, bullet_screen, bullet_active, max_bullets,
+                                player_x, player_y, player_width, player_height,
+                                facing_right, current_screen, bullet_speed);
+            bullet_spawned_this_shot = true;
+            magnum_sound.play();
+        }
+
+        update_magnum_bullets(bullet_x, bullet_y, bullet_vx, bullet_screen, bullet_active, max_bullets,
+                              bullet_width, bullet_height, current_magnum_damage, time_scale,
+                              crawler_x, crawler_y, crawler_screen, crawler_alive, crawler_hp, crawler_death_timer, max_crawlers, crawler_width, crawler_height,
+                              blue_x, blue_y, blue_screen, blue_alive, blue_hp, max_blue_enemies, blue_width, blue_height,
+                              insect_x, insect_y, insect_screen, insect_alive, insect_hp, max_insects, insect_width, insect_height,
+                              coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
+                              level_data, piece_count, hit_sound);
 
         // Spawn exact level counts sequentially in order, always ahead (to the right) of Quinn:
         // 1) 4 spiked crawlers -> 2) 5 blue jumping enemies -> 3) 6 flying insects
         if (elapsed_frames >= initial_enemy_delay) {
             if (crawler_spawned_count < max_crawlers) {
-                spawn_next_crawler(crawler_spawned_count, crawler_spawn_timer, player_x, player_width, crawler_x, crawler_y, crawler_vx, crawler_vy, crawler_screen, crawler_alive, crawler_gone, crawler_facing_right, crawler_on_ground, max_crawlers, crawler_width, crawler_height, current_screen, max_screens);
+                spawn_next_crawler(crawler_spawned_count, crawler_spawn_timer, player_x, player_width, crawler_x, crawler_y, crawler_vx, crawler_vy, crawler_screen, crawler_alive, crawler_on_ground, crawler_hp, crawler_death_timer, crawler_max_hp, max_crawlers, crawler_width, crawler_height, current_screen, max_screens);
             } else if (blue_spawned_count < max_blue_enemies) {
-                spawn_next_blue_enemy(blue_spawned_count, blue_spawn_timer, player_x, player_width, blue_x, blue_y, blue_vx, blue_vy, blue_jump_timer, blue_screen, blue_alive, blue_gone, blue_facing_right, blue_on_ground, max_blue_enemies, blue_width, blue_height, current_screen, max_screens);
+                spawn_next_blue_enemy(blue_spawned_count, blue_spawn_timer, player_x, player_width, blue_x, blue_y, blue_vx, blue_vy, blue_jump_timer, blue_screen, blue_alive, blue_on_ground, blue_hp, blue_max_hp, max_blue_enemies, blue_width, blue_height, current_screen, max_screens);
             } else if (insect_spawned_count < max_insects) {
-                spawn_next_flying_insect(insect_spawned_count, insect_spawn_timer, player_x, player_width, insect_x, insect_y, insect_base_y, insect_vx, insect_wave_angle, insect_screen, insect_alive, insect_gone, insect_facing_right, max_insects, insect_width, insect_height, current_screen, max_screens, ground_y);
+                spawn_next_flying_insect(insect_spawned_count, insect_spawn_timer, player_x, player_width, insect_x, insect_y, insect_base_y, insect_vx, insect_wave_angle, insect_screen, insect_alive, insect_hp, insect_max_hp, max_insects, insect_width, insect_height, current_screen, max_screens, ground_y);
             }
         }
 
-        update_crawlers(crawler_x, crawler_y, crawler_vx, crawler_vy, crawler_screen, crawler_alive, crawler_gone, crawler_facing_right, crawler_on_ground, max_crawlers, crawler_width, crawler_height, gravity, terminal_velocity, current_screen, max_screens, level_data, piece_count);
-        update_blue_enemies(player_x, blue_x, blue_y, blue_vx, blue_vy, blue_jump_timer, blue_screen, blue_alive, blue_gone, blue_facing_right, blue_on_ground, max_blue_enemies, blue_width, blue_height, gravity, terminal_velocity, current_screen, max_screens, level_data, piece_count);
-        update_flying_insects(insect_x, insect_y, insect_base_y, insect_vx, insect_wave_angle, insect_screen, insect_alive, insect_gone, insect_facing_right, max_insects, insect_width, insect_height, current_screen, max_screens, ground_y);
+        update_crawlers(crawler_x, crawler_y, crawler_vx, crawler_vy, crawler_screen, crawler_alive, crawler_on_ground, crawler_death_timer, max_crawlers, crawler_width, crawler_height, gravity, terminal_velocity, time_scale, max_screens, level_data, piece_count,
+                        refill_x, refill_y, refill_vy, refill_screen, refill_pickup_delay, refill_active, refill_next_slot, max_refills);
+        update_blue_enemies(blue_x, blue_y, blue_vx, blue_vy, blue_jump_timer, blue_screen, blue_alive, blue_on_ground, max_blue_enemies, blue_width, blue_height, gravity, terminal_velocity, time_scale, max_screens, level_data, piece_count);
+        update_flying_insects(insect_x, insect_y, insect_base_y, insect_vx, insect_wave_angle, insect_screen, insect_alive, max_insects, insect_width, insect_height, time_scale, max_screens, ground_y);
 
-        update_coins(coin_x, coin_y, coin_vy, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, max_coins, gravity * 0.55f, current_screen, coin_radius, player_x, player_y, player_width, player_height, score, coin_sound, level_data, piece_count);
+        // Enemy contact damage check (respects Chicken's 75% incoming damage reduction)
+        if (player_invuln_timer <= 0) {
+            bool touched_enemy = false;
+            for (int c = 0; c < max_crawlers && !touched_enemy; ++c) {
+                if (crawler_alive[c] && crawler_death_timer[c] == 0 && crawler_screen[c] == current_screen &&
+                    player_x < crawler_x[c] + crawler_width && player_x + player_width > crawler_x[c] &&
+                    player_y < crawler_y[c] + crawler_height && player_y + player_height > crawler_y[c]) {
+                    touched_enemy = true;
+                }
+            }
+            for (int b = 0; b < max_blue_enemies && !touched_enemy; ++b) {
+                if (blue_alive[b] && blue_screen[b] == current_screen &&
+                    player_x < blue_x[b] + blue_width && player_x + player_width > blue_x[b] &&
+                    player_y < blue_y[b] + blue_height && player_y + player_height > blue_y[b]) {
+                    touched_enemy = true;
+                }
+            }
+            for (int f = 0; f < max_insects && !touched_enemy; ++f) {
+                if (insect_alive[f] && insect_screen[f] == current_screen &&
+                    player_x < insect_x[f] + insect_width && player_x + player_width > insect_x[f] &&
+                    player_y < insect_y[f] + insect_height && player_y + player_height > insect_y[f]) {
+                    touched_enemy = true;
+                }
+            }
 
-        update_player_sprite(player_sprite, run_texture, stand_whip_texture, run_whip_texture, crouch_whip_texture, is_moving, on_ground, is_kneeling, is_whipping, whip_frame, run_step, anim_timer, anim_delay, frame_width, frame_height, foot_height);
+            if (touched_enemy) {
+                int incoming_damage = 20;
+                if (damage_reduction_timer > 0) {
+                    incoming_damage = max(1, (incoming_damage * 25) / 100); // 75% damage reduction
+                }
+                player_hp -= incoming_damage;
+                player_invuln_timer = 55;
+                play_hit_sound(hit_sound);
 
-        float scale_x = facing_right ? player_scale : -player_scale;
+                if (player_hp <= 0) {
+                    if (player_lives > 0) player_lives--;
+                    player_hp = base_max_hp;
+                    player_x = respawn_x;
+                    float safe_floor = find_floor(level_data, piece_count, current_screen, respawn_x, respawn_x + player_width, 0.0f, playfield_bottom);
+                    if (safe_floor < 0.0f) safe_floor = (float)ground_y;
+                    player_y = safe_floor - player_height;
+                    velocity_y = 0.0f;
+                    on_ground = true;
+                    is_on_ladder = false;
+                }
+            }
+        }
+
+        // Grenade stages:
+        // 1) Initial throw -> 2) Rotating on axis in flight -> 3) Landing on floor
+        // Detonates with explosion.wav when hitting any enemy or after landing on the floor.
+        for (int g = 0; g < max_grenades; ++g) {
+            if (!grenade_active[g]) continue;
+
+            if (grenade_exploding[g]) {
+                if (++grenade_blast_timer[g] >= grenade_blast_duration) {
+                    grenade_active[g] = false;
+                }
+                continue;
+            }
+
+            // Check direct contact with any active (non-dying) enemy
+            bool hit_enemy = false;
+            for (int c = 0; c < max_crawlers && !hit_enemy; ++c) {
+                if (crawler_alive[c] && crawler_death_timer[c] == 0 && crawler_screen[c] == grenade_screen[g] &&
+                    grenade_x[g] < crawler_x[c] + crawler_width && grenade_x[g] + grenade_w > crawler_x[c] &&
+                    grenade_y[g] < crawler_y[c] + crawler_height && grenade_y[g] + grenade_h > crawler_y[c]) {
+                    hit_enemy = true;
+                }
+            }
+            for (int b = 0; b < max_blue_enemies && !hit_enemy; ++b) {
+                if (blue_alive[b] && blue_screen[b] == grenade_screen[g] &&
+                    grenade_x[g] < blue_x[b] + blue_width && grenade_x[g] + grenade_w > blue_x[b] &&
+                    grenade_y[g] < blue_y[b] + blue_height && grenade_y[g] + grenade_h > blue_y[b]) {
+                    hit_enemy = true;
+                }
+            }
+            for (int f = 0; f < max_insects && !hit_enemy; ++f) {
+                if (insect_alive[f] && insect_screen[f] == grenade_screen[g] &&
+                    grenade_x[g] < insect_x[f] + insect_width && grenade_x[g] + grenade_w > insect_x[f] &&
+                    grenade_y[g] < insect_y[f] + insect_height && grenade_y[g] + grenade_h > insect_y[f]) {
+                    hit_enemy = true;
+                }
+            }
+
+            if (hit_enemy) {
+                detonate_grenade(g, grenade_x, grenade_y, grenade_w, grenade_h,
+                                 grenade_screen, grenade_exploding, grenade_blast_timer,
+                                 grenade_blast_radius, grenade_blast_damage,
+                                 crawler_x, crawler_y, crawler_screen, crawler_alive, crawler_hp, crawler_death_timer, max_crawlers, crawler_width, crawler_height,
+                                 blue_x, blue_y, blue_screen, blue_alive, blue_hp, max_blue_enemies, blue_width, blue_height,
+                                 insect_x, insect_y, insect_screen, insect_alive, insect_hp, max_insects, insect_width, insect_height,
+                                 coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
+                                 grenade_explosion_sound);
+                continue;
+            }
+
+            if (!grenade_landed[g]) {
+                grenade_air_timer[g]++;
+                float old_bottom = grenade_y[g] + grenade_h;
+                float next_x = grenade_x[g] + grenade_vx[g];
+
+                if (check_solid_collision(level_data, piece_count, grenade_screen[g],
+                                          next_x, next_x + grenade_w, grenade_y[g], grenade_y[g] + grenade_h)) {
+                    grenade_vx[g] = -grenade_vx[g] * 0.35f;
+                } else {
+                    grenade_x[g] = next_x;
+                }
+
+                grenade_y[g] += grenade_vy[g];
+                grenade_vy[g] += 0.36f;
+
+                if (grenade_air_timer[g] >= 10) {
+                    grenade_angle[g] += (grenade_vx[g] >= 0.0f ? 14.0f : -14.0f);
+                }
+
+                // Check landing on floor or raised platform
+                if (grenade_vy[g] >= 0.0f) {
+                    float floor_y = find_floor(level_data, piece_count, grenade_screen[g],
+                                               grenade_x[g], grenade_x[g] + grenade_w,
+                                               old_bottom, grenade_y[g] + grenade_h);
+                    if (floor_y >= 0.0f) {
+                        grenade_y[g] = floor_y - grenade_h;
+                        grenade_vx[g] = 0.0f;
+                        grenade_vy[g] = 0.0f;
+                        grenade_angle[g] = 0.0f;
+                        grenade_landed[g] = true;
+                        grenade_fuse[g] = 30; // Show landed sprite on the floor before explosion
+                    }
+                }
+
+                if (grenade_y[g] > playfield_bottom) {
+                    grenade_active[g] = false;
+                    continue;
+                }
+            } else {
+                grenade_fuse[g]--;
+                if (grenade_fuse[g] <= 0) {
+                    detonate_grenade(g, grenade_x, grenade_y, grenade_w, grenade_h,
+                                     grenade_screen, grenade_exploding, grenade_blast_timer,
+                                     grenade_blast_radius, grenade_blast_damage,
+                                     crawler_x, crawler_y, crawler_screen, crawler_alive, crawler_hp, crawler_death_timer, max_crawlers, crawler_width, crawler_height,
+                                     blue_x, blue_y, blue_screen, blue_alive, blue_hp, max_blue_enemies, blue_width, blue_height,
+                                     insect_x, insect_y, insect_screen, insect_alive, insect_hp, max_insects, insect_width, insect_height,
+                                     coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
+                                     grenade_explosion_sound);
+                }
+            }
+        }
+
+        update_refills(refill_x, refill_y, refill_vy, refill_screen, refill_pickup_delay, refill_active, max_refills, gravity * 0.55f, current_screen,
+                       player_x, player_y, player_width, player_height, magnum_ammo, max_magnum_ammo, magnum_boost_timer, coin_sound, level_data, piece_count);
+        update_coins(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, max_coins, gravity * 0.55f, current_screen, coin_radius, player_x, player_y, player_width, player_height, coin_sound, coins_collected, level_data, piece_count);
+
+        // Update the 2 random Clocks (Time Dilation) and 2 random Chickens (Health Regen) using identical logic
+        update_level_powerups(clock_x, clock_y, clock_vy, clock_screen, clock_spawn_delay, clock_life_timer, clock_active, max_clocks, gravity * 0.55f, current_screen,
+                              player_x, player_y, player_width, player_height, time_dilation_timer, player_hp, damage_reduction_timer, true, coin_sound, level_data, piece_count);
+        update_level_powerups(chicken_x, chicken_y, chicken_vy, chicken_screen, chicken_spawn_delay, chicken_life_timer, chicken_active, max_chickens, gravity * 0.55f, current_screen,
+                              player_x, player_y, player_width, player_height, time_dilation_timer, player_hp, damage_reduction_timer, false, coin_sound, level_data, piece_count);
+
+        update_player_sprite(player_sprite, run_texture, stand_whip_texture, run_whip_texture, crouch_whip_texture, stand_shoot_texture,
+                             ladder_climb_texture, ladder_whip_texture, crouch_throw_texture,
+                             is_moving, on_ground, is_kneeling, is_whipping, whip_frame, is_shooting, shoot_frame,
+                             is_grenade_throwing, grenade_throw_timer, grenade_throw_frame_delay,
+                             is_on_ladder, velocity_y, ladder_step, ladder_timer,
+                             run_step, anim_timer, anim_delay, frame_width, frame_height, foot_height);
+
+        // The ladder sprites face the ladder, so they are never mirrored
+        const bool draw_facing_right = facing_right || is_on_ladder;
+        float scale_x = draw_facing_right ? player_scale : -player_scale;
         player_sprite.setScale(scale_x, player_scale);
 
         float visual_width = frame_width * player_scale;
-        float draw_x = facing_right
+        float draw_x = draw_facing_right
             ? player_x + (player_width - visual_width) / 2.0f
             : player_x + (player_width + visual_width) / 2.0f;
 
         float draw_y = player_y + player_height - foot_height * player_scale;
         player_sprite.setPosition(draw_x, draw_y);
+        // Flash Quinn briefly after respawn/damage so the position reset reads as intentional.
+        if (player_invuln_timer > 0 && (player_invuln_timer / 5) % 2 == 0)
+            player_sprite.setColor(Color(255, 255, 255, 110));
+        else
+            player_sprite.setColor(Color::White);
+
+        // ---- Bottom HUD bookkeeping: timer, score (+ points when an enemy's HP reaches 0), highlighted weapon ----
+        if (level_time_frames > 0) level_time_frames--;
+
+        for (int c = 0; c < max_crawlers; ++c) {
+            if (prev_crawler_hp[c] > 0 && crawler_hp[c] <= 0) score += score_per_crawler;
+            prev_crawler_hp[c] = crawler_hp[c];
+        }
+        for (int b = 0; b < max_blue_enemies; ++b) {
+            if (prev_blue_hp[b] > 0 && blue_hp[b] <= 0) score += score_per_blue;
+            prev_blue_hp[b] = blue_hp[b];
+        }
+        for (int f = 0; f < max_insects; ++f) {
+            if (prev_insect_hp[f] > 0 && insect_hp[f] <= 0) score += score_per_insect;
+            prev_insect_hp[f] = insect_hp[f];
+        }
+        if (coins_collected > prev_coins_collected) {
+            score += (coins_collected - prev_coins_collected) * score_per_coin;
+            prev_coins_collected = coins_collected;
+        }
+
+        if (is_whipping) selected_weapon = 0;
+        else if (is_shooting) selected_weapon = 1;
+        else if (is_grenade_throwing) selected_weapon = 2;
 
         window.clear();
-        display_background(window, bg_sprite, hud_bar);
-        draw_level(window, level_sprite,
-                   block_texture, pillar_textures, pillar_texture_count, ladder_texture,
-                   level_data, piece_count, current_screen);
+        display_background(window, bg_sprite, dark_rec_sprite);
+        draw_level(window, level_sprite, block_texture, ladder_texture, level_data, piece_count, current_screen);
         // Display enemies in sequential order:
         // 1) Spiked crawlers -> 2) Blue jumping enemies -> 3) Flying insects
-        display_crawlers(window, crawler_sprite, crawler_texture, crawler_x, crawler_y, crawler_screen, crawler_alive, crawler_gone, crawler_facing_right, max_crawlers, crawler_width, current_screen, crawler_scale);
-        display_blue_enemies(window, blue_sprite, blue_stand_texture, blue_jump_texture, blue_x, blue_y, blue_screen, blue_alive, blue_gone, blue_facing_right, blue_on_ground, max_blue_enemies, blue_width, current_screen, blue_scale);
-        display_flying_insects(window, insect_sprite, insect_texture, insect_x, insect_y, insect_screen, insect_alive, insect_gone, insect_facing_right, max_insects, insect_width, current_screen, insect_scale);
-        display_coins(window, coin_sprite, coin_texture, coin_x, coin_y, coin_frame, coin_active, max_coins, coin_frame_w, coin_frame_h, coin_scale);
+
+        display_crawlers(window, crawler_sprite, crawler_texture, crawler_x, crawler_y, crawler_screen, crawler_alive, crawler_death_timer, max_crawlers, crawler_width, current_screen, crawler_scale);        display_blue_enemies(window, blue_sprite, blue_stand_texture, blue_jump_texture, blue_x, blue_y, blue_screen, blue_alive, blue_on_ground, max_blue_enemies, blue_width, current_screen, blue_scale);
+        display_flying_insects(window, insect_sprite, insect_texture, insect_x, insect_y, insect_screen, insect_alive, max_insects, insect_width, current_screen, insect_scale);
+        display_coins(window, coin_sprite, coin_texture, coin_x, coin_y, coin_screen, coin_frame, coin_active, max_coins, current_screen, coin_frame_w, coin_frame_h, coin_scale);
+        display_refills(window, refill_sprite, refill_texture, refill_x, refill_y, refill_screen, refill_active, max_refills, current_screen);
+        display_level_powerups(window, clock_sprite, clock_texture, clock_x, clock_y, clock_screen, clock_active, max_clocks, current_screen, 40.0f);
+        display_level_powerups(window, chicken_sprite, chicken_texture, chicken_x, chicken_y, chicken_screen, chicken_active, max_chickens, current_screen, 40.0f);
+
+        // Draw grenades & explosions using IntRect for all animation frames
+        const unsigned int g_tex_width = grenade_texture.getSize().x;
+        const unsigned int g_tex_height = grenade_texture.getSize().y;
+        const int g_frame_w = (g_tex_width >= 3) ? (int)(g_tex_width / 3) : 16;
+        const int g_frame_h = (g_tex_height > 0) ? (int)g_tex_height : 16;
+        const float g_scale = 2.0f;
+
+        const unsigned int exp_tex_width = explosion_texture.getSize().x;
+        const unsigned int exp_tex_height = explosion_texture.getSize().y;
+        const int exp_frames = (exp_tex_height > 0 && exp_tex_width >= exp_tex_height) ? max(1, (int)(exp_tex_width / exp_tex_height)) : 1;
+        const int exp_frame_w = (exp_tex_width > 0) ? (int)(exp_tex_width / exp_frames) : 32;
+        const int exp_frame_h = (exp_tex_height > 0) ? (int)exp_tex_height : 32;
+
+        for (int g = 0; g < max_grenades; ++g) {
+            if (!grenade_active[g] || grenade_screen[g] != current_screen) continue;
+            if (grenade_exploding[g]) {
+                int exp_frame = min(exp_frames - 1, (grenade_blast_timer[g] * exp_frames) / grenade_blast_duration);
+                float progress = (float)grenade_blast_timer[g] / (float)grenade_blast_duration;
+                float exp_scale = 3.0f + 1.0f * sin(progress * 3.14159f);
+                explosion_sprite.setTexture(explosion_texture, false);
+                explosion_sprite.setTextureRect(IntRect(exp_frame * exp_frame_w, 0, exp_frame_w, exp_frame_h));
+                explosion_sprite.setOrigin(exp_frame_w * 0.5f, exp_frame_h * 0.5f);
+                explosion_sprite.setScale(exp_scale, exp_scale);
+                explosion_sprite.setPosition(grenade_x[g] + grenade_w * 0.5f, grenade_y[g] + grenade_h * 0.5f);
+                window.draw(explosion_sprite);
+            } else {
+                // Stage 0: initial throw | Stage 1: rotating on axis | Stage 2: landing on floor
+                int g_stage = 0;
+                if (grenade_landed[g]) {
+                    g_stage = 2;
+                } else if (grenade_air_timer[g] >= 10) {
+                    g_stage = 1;
+                }
+
+                grenade_sprite.setTexture(grenade_texture, false);
+                grenade_sprite.setTextureRect(IntRect(g_stage * g_frame_w, 0, g_frame_w, g_frame_h));
+                grenade_sprite.setOrigin(g_frame_w * 0.5f, g_frame_h * 0.5f);
+                grenade_sprite.setScale(g_scale, g_scale);
+                grenade_sprite.setRotation(g_stage == 1 ? grenade_angle[g] : 0.0f);
+                grenade_sprite.setPosition(grenade_x[g] + grenade_w * 0.5f, grenade_y[g] + grenade_h * 0.5f);
+                window.draw(grenade_sprite);
+            }
+        }
+
+        display_magnum_bullets(window, bullet_x, bullet_y, bullet_screen, bullet_active, max_bullets, current_screen, bullet_width, bullet_height);
         window.draw(player_sprite);
-        window.draw(hud_bar);
+
+        // Brief dark overlay marks a screen boundary crossing without obscuring gameplay.
+        if (screen_transition_timer > 0) {
+            RectangleShape screen_flash(Vector2f((float)screen_x, (float)playfield_bottom));
+            screen_flash.setPosition(0.0f, 0.0f);
+            int flash_alpha = (screen_transition_timer * 110) / screen_transition_duration;
+            screen_flash.setFillColor(Color(0, 0, 0, (unsigned char)flash_alpha));
+            window.draw(screen_flash);
+        }
+        // Bottom HUD: black rectangle, then SCORE/STAGE, ammo, TIME, lives, coins, weapon boxes, health bar
+        window.draw(dark_rec_sprite);
+        display_hud(window, hud_font, hud_font_loaded, hud_sprite,
+                    hud_weapon_texture, hud_bullet_texture, grenade_texture, coin_texture,
+                    coin_frame_w, coin_frame_h,
+                    score, (level_time_frames + 59) / 60, player_lives, coins_collected,
+                    magnum_ammo, grenades_left, selected_weapon, player_hp, base_max_hp,
+                    -1.0f, hud_top);
 
         window.display();
     }
 
+    grenade_explosion_sound.stop();
     coin_sound.stop();
+    magnum_sound.stop();
     whip_sound.stop();
     hit_sound.stop();
     level_music.stop();
     return 0;
 }
 
-void display_background(RenderWindow& window, Sprite& bg_sprite, RectangleShape& hud_bar) {
+void detonate_grenade(int g, float grenade_x[], float grenade_y[], float grenade_w, float grenade_h,
+                      int grenade_screen[], bool grenade_exploding[], int grenade_blast_timer[],
+                      const float blast_radius, const int blast_damage,
+                      float crawler_x[], float crawler_y[], int crawler_screen[], bool crawler_alive[], int crawler_hp[], int crawler_death_timer[], const int max_crawlers, int crawler_width, int crawler_height,
+                      float blue_x[], float blue_y[], int blue_screen[], bool blue_alive[], int blue_hp[], const int max_blue_enemies, int blue_width, int blue_height,
+                      float insect_x[], float insect_y[], int insect_screen[], bool insect_alive[], int insect_hp[], const int max_insects, int insect_width, int insect_height,
+                      float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], int& coin_next_slot, const int max_coins,
+                      Sound& grenade_explosion_sound) {
+    grenade_exploding[g] = true;
+    grenade_blast_timer[g] = 0;
+    grenade_explosion_sound.play();
+
+    const float blast_x = grenade_x[g] + grenade_w * 0.5f;
+    const float blast_y = grenade_y[g] + grenade_h * 0.5f;
+    const float radius_sq = blast_radius * blast_radius;
+
+    for (int c = 0; c < max_crawlers; ++c) {
+        if (!crawler_alive[c] || crawler_death_timer[c] > 0 || crawler_screen[c] != grenade_screen[g]) continue;
+        float dx = (crawler_x[c] + crawler_width * 0.5f) - blast_x;
+        float dy = (crawler_y[c] + crawler_height * 0.5f) - blast_y;
+        if (dx * dx + dy * dy <= radius_sq) {
+            crawler_hp[c] -= blast_damage;
+            if (crawler_hp[c] <= 0) {
+                crawler_hp[c] = 0;
+                crawler_death_timer[c] = 6; // Delay before crawler disappears and drops its refill reward
+            }
+        }
+    }
+
+    for (int b = 0; b < max_blue_enemies; ++b) {
+        if (!blue_alive[b] || blue_screen[b] != grenade_screen[g]) continue;
+        float dx = (blue_x[b] + blue_width * 0.5f) - blast_x;
+        float dy = (blue_y[b] + blue_height * 0.5f) - blast_y;
+        if (dx * dx + dy * dy <= radius_sq) {
+            blue_hp[b] -= blast_damage;
+            if (blue_hp[b] <= 0) {
+                blue_alive[b] = false;
+                spawn_coin(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay,
+                           coin_active, coin_next_slot, max_coins,
+                           blue_x[b] + blue_width * 0.5f, blue_y[b] + blue_height * 0.5f, blue_screen[b]);
+            }
+        }
+    }
+
+    for (int f = 0; f < max_insects; ++f) {
+        if (!insect_alive[f] || insect_screen[f] != grenade_screen[g]) continue;
+        float dx = (insect_x[f] + insect_width * 0.5f) - blast_x;
+        float dy = (insect_y[f] + insect_height * 0.5f) - blast_y;
+        if (dx * dx + dy * dy <= radius_sq) {
+            insect_hp[f] -= blast_damage;
+            if (insect_hp[f] <= 0) {
+                insect_alive[f] = false;
+                spawn_coin(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay,
+                           coin_active, coin_next_slot, max_coins,
+                           insect_x[f] + insect_width * 0.5f, insect_y[f] + insect_height * 0.5f, insect_screen[f]);
+            }
+        }
+    }
+}
+
+void display_background(RenderWindow& window, Sprite& bg_sprite, Sprite& dark_rec_sprite) {
     window.draw(bg_sprite);
-    window.draw(hud_bar);
+    window.draw(dark_rec_sprite);
 }
 
 void draw_level(RenderWindow& window, Sprite& sprite,
                 Texture& block_texture,
-                Texture pillar_textures[], const int pillar_texture_count,
                 Texture& ladder_texture,
                 float level_data[][MAX_PIECES][5], int piece_count[], int current_screen) {
     const int s = current_screen - 1;
-    const int pillar_start_by_screen[4] = { 0, 4, 10, 1 };
-    int pillar_index = pillar_start_by_screen[s] % max(1, pillar_texture_count);
+    // Draw order: floor/platform blocks first, then the ladder.
+    const int draw_order[3] = { 1, 4, 6 };
 
-    // Draw order: supports first, then the floor/platform blocks, then the ladder.
-    const int draw_order[4] = { 2, 1, 4, 6 };
-
-    for (int order = 0; order < 4; ++order) {
+    for (int order = 0; order < 3; ++order) {
         const int wanted = draw_order[order];
         for (int i = 0; i < piece_count[s]; ++i) {
             const int type = (int)level_data[s][i][0];
@@ -488,24 +1004,23 @@ void draw_level(RenderWindow& window, Sprite& sprite,
             const float h = level_data[s][i][4] * TILE;
 
             if (type == 1 || type == 4) {
-                const Vector2u size = block_texture.getSize();
-                if (size.x == 0 || size.y == 0) continue;
-
-                const float scale = min(1.05f, h / (float)size.y);
-                if (scale <= 0.0f) continue;
-                const float tile_w = size.x * scale;
-                const float tile_h = size.y * scale;
-                if (tile_w <= 0.0f || tile_h <= 0.0f) continue;
+                const unsigned int block_tex_width = block_texture.getSize().x;
+                const unsigned int block_tex_height = block_texture.getSize().y;
+                const float scale = min(1.05f, h / (float)block_tex_height);
+                const float tile_w = block_tex_width * scale;
+                const float tile_h = block_tex_height * scale;
 
                 sprite.setTexture(block_texture, true);
                 sprite.setColor(Color::White);
 
                 for (float dy = 0.0f; dy < h - 0.01f; dy += tile_h) {
-                    const int source_h = max(1, min((int)size.y,
-                        (int)ceil(min((float)size.y, (h - dy) / scale))));
+                    int source_h = (int)ceil((h - dy) / scale);
+                    if (source_h > (int)block_tex_height) source_h = (int)block_tex_height;
+                    if (source_h < 1) source_h = 1;
                     for (float dx = 0.0f; dx < w - 0.01f; dx += tile_w) {
-                        const int source_w = max(1, min((int)size.x,
-                            (int)ceil(min((float)size.x, (w - dx) / scale))));
+                        int source_w = (int)ceil((w - dx) / scale);
+                        if (source_w > (int)block_tex_width) source_w = (int)block_tex_width;
+                        if (source_w < 1) source_w = 1;
                         sprite.setTextureRect(IntRect(0, 0, source_w, source_h));
                         sprite.setScale(scale, scale);
                         sprite.setPosition(x + dx, y + dy);
@@ -513,37 +1028,14 @@ void draw_level(RenderWindow& window, Sprite& sprite,
                     }
                 }
             }
-            else if (type == 2) {
-                if (pillar_texture_count <= 0) continue;
-                Texture& pillar_texture = pillar_textures[pillar_index % pillar_texture_count];
-                ++pillar_index;
-
-                const Vector2u size = pillar_texture.getSize();
-                if (size.x == 0 || size.y == 0) continue;
-
-                const float scale = min(w / (float)size.x, h / (float)size.y);
-                if (scale <= 0.0f) continue;
-                const float drawn_w = size.x * scale;
-                const float drawn_h = size.y * scale;
-
-                sprite.setTexture(pillar_texture, true);
-                sprite.setTextureRect(IntRect(0, 0, (int)size.x, (int)size.y));
-                sprite.setScale(scale, scale);
-                sprite.setColor(Color::White);
-                sprite.setPosition(x + (w - drawn_w) * 0.5f,
-                                   y + (h - drawn_h) * 0.5f);
-                window.draw(sprite);
-            }
             else if (type == 6) {
-                const Vector2u size = ladder_texture.getSize();
-                if (size.x == 0 || size.y == 0) continue;
-
-                const float scale = w / (float)size.x;
-                if (scale <= 0.0f) continue;
+                const unsigned int ladder_tex_width = ladder_texture.getSize().x;
+                const unsigned int ladder_tex_height = ladder_texture.getSize().y;
+                const float scale = w / (float)ladder_tex_width;
                 const int source_h = max(1, (int)ceil(h / scale));
 
                 sprite.setTexture(ladder_texture, true);
-                sprite.setTextureRect(IntRect(0, 0, (int)size.x, source_h));
+                sprite.setTextureRect(IntRect(0, 0, (int)ladder_tex_width, source_h));
                 sprite.setScale(scale, scale);
                 sprite.setColor(Color::White);
                 sprite.setPosition(x, y);
@@ -553,12 +1045,12 @@ void draw_level(RenderWindow& window, Sprite& sprite,
     }
 }
 
-// Solid collision against the block1 floor/platform pieces (1/4) and pillars (2)
+// Solid collision against the block1 floor/platform pieces (1/4)
 bool check_solid_collision(float level_data[][MAX_PIECES][5], int piece_count[], int screen, float left, float right, float top, float bottom) {
     int s = screen - 1;
     for (int i = 0; i < piece_count[s]; i++) {
         int type = (int)level_data[s][i][0];
-        if (type != 1 && type != 2 && type != 4) {
+        if (type != 1 && type != 4) {
             continue;
         }
 
@@ -567,7 +1059,7 @@ bool check_solid_collision(float level_data[][MAX_PIECES][5], int piece_count[],
         float ox1 = ox0 + level_data[s][i][3] * TILE;
         float oy1 = oy0 + level_data[s][i][4] * TILE;
 
-        if ((type == 1 || type == 4) && bottom <= oy0 + 4.0f) {
+        if (bottom <= oy0 + 4.0f) {
             continue;
         }
 
@@ -647,8 +1139,6 @@ bool find_ladder(float level_data[][MAX_PIECES][5], int piece_count[], int scree
 }
 
 // Spawn strictly on Quinn's right (where Quinn is yet to go), never on Quinn's left.
-// If Quinn is already near the right edge of the current screen, place the enemy
-// on the upcoming screen to the right so Quinn meets it while advancing forward.
 float spawn_right_of_quinn_x(float player_x, int player_width, int enemy_width, int current_screen, int max_screens, int& target_screen) {
     float quinn_right = player_x + (float)player_width;
     float min_x = quinn_right + 100.0f;
@@ -677,20 +1167,14 @@ float spawn_right_of_quinn_x(float player_x, int player_width, int enemy_width, 
 }
 
 void play_hit_sound(Sound& hit_sound) {
-    if (hit_sound.getBuffer() == nullptr) return;
     hit_sound.play();
-    Time duration = hit_sound.getBuffer()->getDuration();
-    Time offset = milliseconds(80);
-    if (duration > offset) {
-        hit_sound.setPlayingOffset(offset);
-    }
 }
 
-void player_kneel(float& player_y, int& player_height, const int stand_height, const int kneel_height, bool& is_kneeling, bool on_ground, float player_x, int player_width, int current_screen, bool is_on_ladder, float level_data[][MAX_PIECES][5], int piece_count[]) {
-    bool kneel_pressed = Keyboard::isKeyPressed(Keyboard::Down);
+void player_kneel(float& player_y, int& player_height, const int stand_height, const int kneel_height, bool& is_kneeling, bool on_ground, bool is_grenade_throwing, float player_x, int player_width, int current_screen, bool is_on_ladder, float level_data[][MAX_PIECES][5], int piece_count[]) {
+    bool kneel_pressed = Keyboard::isKeyPressed(Keyboard::Down) || is_grenade_throwing;
 
     float ladder_top = 0.0f, ladder_bottom = 0.0f, ladder_middle = 0.0f;
-    if (find_ladder(level_data, piece_count, current_screen, player_x + player_width / 2.0f, ladder_top, ladder_bottom, ladder_middle)) {
+    if (!is_grenade_throwing && find_ladder(level_data, piece_count, current_screen, player_x + player_width / 2.0f, ladder_top, ladder_bottom, ladder_middle)) {
         float feet_y = player_y + player_height;
         if (feet_y >= ladder_top - 8.0f && feet_y <= ladder_bottom + 8.0f) {
             kneel_pressed = false;
@@ -745,13 +1229,22 @@ void player_movement(float& player_x, float& player_y, const int player_height, 
             is_on_ladder = true;
         }
         if (is_on_ladder) {
-            player_x = ladder_middle - player_width / 2.0f;
             velocity_y = 0.0f;
             on_ground = false;
         }
     }
 
     if (is_on_ladder) {
+        // Glide onto the ladder's centre line (max 5 px per frame) instead of jumping there in one frame
+        float target_x = ladder_middle - player_width / 2.0f;
+        if (player_x < target_x) {
+            player_x += 5.0f;
+            if (player_x > target_x) player_x = target_x;
+        } else if (player_x > target_x) {
+            player_x -= 5.0f;
+            if (player_x < target_x) player_x = target_x;
+        }
+
         velocity_y = 0.0f;
         if (up_pressed) velocity_y = -4.5f;
         else if (down_pressed) velocity_y = 4.5f;
@@ -870,10 +1363,10 @@ void player_gravity(float& player_y, float& velocity_y, bool& on_ground, Sound& 
     }
 }
 
-void update_player_whip(bool& is_whipping, bool& was_q_pressed, int& whip_frame, int& whip_timer, const int whip_delay, Sound& whip_sound) {
+void update_player_whip(bool& is_whipping, bool is_shooting, bool& was_q_pressed, int& whip_frame, int& whip_timer, const int whip_delay, Sound& whip_sound) {
     bool q_pressed = Keyboard::isKeyPressed(Keyboard::Q);
 
-    if (q_pressed && !was_q_pressed && !is_whipping) {
+    if (q_pressed && !was_q_pressed && !is_whipping && !is_shooting) {
         is_whipping = true;
         whip_frame = 0;
         whip_timer = 0;
@@ -894,7 +1387,92 @@ void update_player_whip(bool& is_whipping, bool& was_q_pressed, int& whip_frame,
     }
 }
 
-void update_player_sprite(Sprite& player_sprite, Texture& run_texture, Texture& stand_whip_texture, Texture& run_whip_texture, Texture& crouch_whip_texture, bool is_moving, bool on_ground, bool is_kneeling, bool is_whipping, int whip_frame, int& run_step, int& anim_timer, const int anim_delay, int& frame_width, int& frame_height, int& foot_height) {
+void update_player_shoot(bool& is_shooting, bool is_whipping, bool is_on_ladder,
+                         bool& was_e_pressed, bool& bullet_spawned_this_shot,
+                         int& shoot_frame, int& shoot_timer, const int shoot_delay,
+                         int& magnum_ammo, Sound& magnum_sound) {
+    bool e_pressed = Keyboard::isKeyPressed(Keyboard::E);
+
+    if (e_pressed && !was_e_pressed && !is_shooting && !is_whipping && !is_on_ladder && magnum_ammo > 0) {
+        is_shooting = true;
+        bullet_spawned_this_shot = false;
+        shoot_frame = 0;
+        shoot_timer = 0;
+        magnum_ammo--;
+    }
+    was_e_pressed = e_pressed;
+
+    if (is_shooting) {
+        shoot_timer++;
+        if (shoot_timer >= shoot_delay) {
+            shoot_timer = 0;
+            shoot_frame++;
+            if (shoot_frame >= 3) {
+                is_shooting = false;
+                shoot_frame = 0;
+            }
+        }
+    }
+}
+
+void update_player_sprite(Sprite& player_sprite, Texture& run_texture, Texture& stand_whip_texture, Texture& run_whip_texture, Texture& crouch_whip_texture, Texture& stand_shoot_texture,
+                          Texture& ladder_climb_texture, Texture& ladder_whip_texture, Texture& crouch_throw_texture,
+                          bool is_moving, bool on_ground, bool is_kneeling, bool is_whipping, int whip_frame, bool is_shooting, int shoot_frame,
+                          bool is_grenade_throwing, int grenade_throw_timer, int grenade_throw_frame_delay,
+                          bool is_on_ladder, float velocity_y, int& ladder_step, int& ladder_timer,
+                          int& run_step, int& anim_timer, const int anim_delay, int& frame_width, int& frame_height, int& foot_height) {
+    // Start every new climb from the neutral pose
+    if (!is_on_ladder) {
+        ladder_step = 2;
+        ladder_timer = 0;
+    }
+
+    // Crouch-and-throw grenade animation: 4 frames sliced cleanly via IntRect
+    if (is_grenade_throwing) {
+        const int throw_frames = 4;
+        const unsigned int throw_tex_width = crouch_throw_texture.getSize().x;
+        const unsigned int throw_tex_height = crouch_throw_texture.getSize().y;
+        frame_width = (throw_tex_width >= 4) ? (int)(throw_tex_width / throw_frames) : 49;
+        frame_height = (throw_tex_height > 0) ? (int)throw_tex_height : 48;
+        foot_height = frame_height - 4;
+
+        int throw_frame = min(throw_frames - 1, grenade_throw_timer / grenade_throw_frame_delay);
+        player_sprite.setTexture(crouch_throw_texture, true);
+        player_sprite.setTextureRect(IntRect(throw_frame * frame_width, 0, frame_width, frame_height));
+        return;
+    }
+
+    // Whipping on a ladder: ready pose, three whip frames, final stretch (50x47 cells)
+    if (is_on_ladder && is_whipping) {
+        frame_width = 50;
+        frame_height = 47;
+        foot_height = 45;
+        player_sprite.setTexture(ladder_whip_texture);
+        player_sprite.setTextureRect(IntRect(whip_frame * frame_width, 0, frame_width, frame_height));
+        return;
+    }
+
+    // Climbing: the frames only advance while Quinn is actually moving up or down
+    if (is_on_ladder) {
+        const int climb_cycle[4] = { 0, 1, 2, 1 };
+        const int climb_delay = 8;
+        frame_width = 28;
+        frame_height = 47;
+        foot_height = 45;
+
+        if (velocity_y != 0.0f) {
+            ladder_timer++;
+            if (ladder_timer >= climb_delay) {
+                ladder_timer = 0;
+                ladder_step = (ladder_step + 1) % 4;
+            }
+        }
+
+        player_sprite.setTexture(ladder_climb_texture);
+        player_sprite.setTextureRect(IntRect(climb_cycle[ladder_step] * frame_width, 0, frame_width, frame_height));
+        return;
+    }
+
     if (is_whipping) {
         frame_width = 49;
         frame_height = 48;
@@ -909,6 +1487,15 @@ void update_player_sprite(Sprite& player_sprite, Texture& run_texture, Texture& 
         }
 
         player_sprite.setTextureRect(IntRect(whip_frame * frame_width, 0, frame_width, frame_height));
+        return;
+    }
+
+    if (is_shooting) {
+        frame_width = 59;
+        frame_height = 48;
+        foot_height = 44;
+        player_sprite.setTexture(stand_shoot_texture);
+        player_sprite.setTextureRect(IntRect(shoot_frame * frame_width, 0, frame_width, frame_height));
         return;
     }
 
@@ -940,11 +1527,28 @@ void update_player_sprite(Sprite& player_sprite, Texture& run_texture, Texture& 
     }
 }
 
-void update_whip_hitbox(bool is_whipping, bool is_kneeling, bool on_ground, bool facing_right, int whip_frame, float player_x, float player_y, int player_width, int player_height, bool& whip_hitbox_active, float& whip_box_x, float& whip_box_y, float& whip_box_w, float& whip_box_h) {
+void update_whip_hitbox(bool is_whipping, bool is_kneeling, bool on_ground, bool facing_right, int whip_frame, float player_x, float player_y, int player_width, int player_height, bool& whip_hitbox_active, float& whip_box_x, float& whip_box_y, float& whip_box_w, float& whip_box_h, bool is_on_ladder) {
     if (!is_whipping || (whip_frame != 3 && whip_frame != 4)) {
         whip_hitbox_active = false;
         whip_box_w = 0.0f;
         whip_box_h = 0.0f;
+        return;
+    }
+
+    // Whip on a ladder: 50x47 cells, feet on row 45, legs centred, sprite never mirrored
+    if (is_on_ladder) {
+        const float ladder_scale = 2.65f;
+        const float ladder_visual_width = 50.0f * ladder_scale;
+        const float ladder_top_y = player_y + player_height - 45.0f * ladder_scale;
+        int lx, ly, lw, lh;
+        if (whip_frame == 3) { lx = 25; ly = 2;  lw = 18; lh = 22; }   // arc in front of / above Quinn
+        else                 { lx = 33; ly = 27; lw = 15; lh = 14; }   // final stretch, lower right
+
+        whip_hitbox_active = true;
+        whip_box_w = lw * ladder_scale;
+        whip_box_h = lh * ladder_scale;
+        whip_box_y = ladder_top_y + ly * ladder_scale;
+        whip_box_x = player_x + (player_width - ladder_visual_width) / 2.0f + lx * ladder_scale;
         return;
     }
 
@@ -976,89 +1580,214 @@ void update_whip_hitbox(bool is_whipping, bool is_kneeling, bool on_ground, bool
 }
 
 void check_whip_hits(bool whip_hitbox_active, float whip_box_x, float whip_box_y, float whip_box_w, float whip_box_h, int current_screen,
-                     float crawler_x[], float crawler_y[], int crawler_screen[], bool crawler_alive[], bool crawler_gone[], const int max_crawlers, int crawler_width, int crawler_height,
-                     float blue_x[], float blue_y[], int blue_screen[], bool blue_alive[], bool blue_gone[], const int max_blue_enemies, int blue_width, int blue_height,
-                     float insect_x[], float insect_y[], int insect_screen[], bool insect_alive[], bool insect_gone[], const int max_insects, int insect_width, int insect_height,
-                     float coin_x[], float coin_y[], float coin_vy[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], int& coin_next_slot, const int max_coins,
+                     float crawler_x[], float crawler_y[], int crawler_screen[], bool crawler_alive[], int crawler_hp[], int crawler_death_timer[], const int max_crawlers, int crawler_width, int crawler_height,
+                     float blue_x[], float blue_y[], int blue_screen[], bool blue_alive[], int blue_hp[], const int max_blue_enemies, int blue_width, int blue_height,
+                     float insect_x[], float insect_y[], int insect_screen[], bool insect_alive[], int insect_hp[], const int max_insects, int insect_width, int insect_height,
+                     float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], int& coin_next_slot, const int max_coins,
                      Sound& hit_sound) {
     if (!whip_hitbox_active) return;
 
     for (int i = 0; i < max_crawlers; i++) {
-        if (!crawler_alive[i] || crawler_gone[i] || crawler_screen[i] != current_screen) continue;
+        if (!crawler_alive[i] || crawler_death_timer[i] > 0 || crawler_screen[i] != current_screen) continue;
         if (whip_box_x < crawler_x[i] + crawler_width &&
             whip_box_x + whip_box_w > crawler_x[i] &&
             whip_box_y < crawler_y[i] + crawler_height &&
             whip_box_y + whip_box_h > crawler_y[i]) {
-            crawler_alive[i] = false;
-            crawler_gone[i] = true;
+            crawler_hp[i] = 0;
+            crawler_death_timer[i] = 6; // Hit-stun death delay before disappearing & dropping refill
             play_hit_sound(hit_sound);
         }
     }
 
     for (int i = 0; i < max_blue_enemies; i++) {
-        if (!blue_alive[i] || blue_gone[i] || blue_screen[i] != current_screen) continue;
+        if (!blue_alive[i] || blue_screen[i] != current_screen) continue;
         if (whip_box_x < blue_x[i] + blue_width &&
             whip_box_x + whip_box_w > blue_x[i] &&
             whip_box_y < blue_y[i] + blue_height &&
             whip_box_y + whip_box_h > blue_y[i]) {
+            blue_hp[i] = 0;
             blue_alive[i] = false;
-            blue_gone[i] = true;
-            spawn_coin(coin_x, coin_y, coin_vy, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
-                       blue_x[i] + blue_width * 0.5f, blue_y[i] + blue_height * 0.5f);
+            spawn_coin(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
+                       blue_x[i] + blue_width * 0.5f, blue_y[i] + blue_height * 0.5f, blue_screen[i]);
             play_hit_sound(hit_sound);
         }
     }
 
     for (int i = 0; i < max_insects; i++) {
-        if (!insect_alive[i] || insect_gone[i] || insect_screen[i] != current_screen) continue;
+        if (!insect_alive[i] || insect_screen[i] != current_screen) continue;
         if (whip_box_x < insect_x[i] + insect_width &&
             whip_box_x + whip_box_w > insect_x[i] &&
             whip_box_y < insect_y[i] + insect_height &&
             whip_box_y + whip_box_h > insect_y[i]) {
+            insect_hp[i] = 0;
             insect_alive[i] = false;
-            insect_gone[i] = true;
-            spawn_coin(coin_x, coin_y, coin_vy, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
-                       insect_x[i] + insect_width * 0.5f, insect_y[i] + insect_height * 0.5f);
+            spawn_coin(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
+                       insect_x[i] + insect_width * 0.5f, insect_y[i] + insect_height * 0.5f, insect_screen[i]);
             play_hit_sound(hit_sound);
         }
     }
 }
 
-void init_crawlers(bool crawler_alive[], bool crawler_gone[], const int max_crawlers) {
-    for (int i = 0; i < max_crawlers; i++) {
-        crawler_alive[i] = false;
-        crawler_gone[i] = false;
+void init_bullets(bool bullet_active[], const int max_bullets) {
+    for (int i = 0; i < max_bullets; i++) {
+        bullet_active[i] = false;
     }
 }
 
-void spawn_next_crawler(int& spawned_count, int& spawn_timer, float player_x, int player_width, float crawler_x[], float crawler_y[], float crawler_vx[], float crawler_vy[], int crawler_screen[], bool crawler_alive[], bool crawler_gone[], bool crawler_facing_right[], bool crawler_on_ground[], const int max_crawlers, const int crawler_width, const int crawler_height, const int current_screen, const int max_screens) {
+void spawn_magnum_bullet(float bullet_x[], float bullet_y[], float bullet_vx[],
+                         int bullet_screen[], bool bullet_active[], const int max_bullets,
+                         float player_x, float player_y, int player_width, int player_height,
+                         bool facing_right, int current_screen, const float bullet_speed) {
+    for (int i = 0; i < max_bullets; i++) {
+        if (!bullet_active[i]) {
+            bullet_active[i] = true;
+            bullet_screen[i] = current_screen;
+            bullet_x[i] = facing_right ? (player_x + player_width + 28.0f) : (player_x - 42.0f);
+            bullet_y[i] = player_y + player_height - 79.0f;
+            bullet_vx[i] = facing_right ? bullet_speed : -bullet_speed;
+            break;
+        }
+    }
+}
+
+void update_magnum_bullets(float bullet_x[], float bullet_y[], float bullet_vx[],
+                           int bullet_screen[], bool bullet_active[], const int max_bullets,
+                           const float bullet_w, const float bullet_h, const int magnum_damage, const float time_scale,
+                           float crawler_x[], float crawler_y[], int crawler_screen[], bool crawler_alive[], int crawler_hp[], int crawler_death_timer[], const int max_crawlers, int crawler_w, int crawler_h,
+                           float blue_x[], float blue_y[], int blue_screen[], bool blue_alive[], int blue_hp[], const int max_blue, int blue_w, int blue_h,
+                           float insect_x[], float insect_y[], int insect_screen[], bool insect_alive[], int insect_hp[], const int max_insects, int insect_w, int insect_h,
+                           float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], int& coin_next_slot, const int max_coins,
+                           float level_data[][MAX_PIECES][5], int piece_count[], Sound& hit_sound) {
+    for (int i = 0; i < max_bullets; i++) {
+        if (!bullet_active[i]) continue;
+
+        bullet_x[i] += bullet_vx[i] * time_scale;
+
+        if (bullet_x[i] < 0.0f || bullet_x[i] > screen_x ||
+            check_solid_collision(level_data, piece_count, bullet_screen[i],
+                                  bullet_x[i], bullet_x[i] + bullet_w,
+                                  bullet_y[i], bullet_y[i] + bullet_h)) {
+            bullet_active[i] = false;
+            continue;
+        }
+
+        // 1. Hit Spiked Crawlers (10 HP base damage, 20 HP when boosted)
+        for (int c = 0; c < max_crawlers; c++) {
+            if (!crawler_alive[c] || crawler_death_timer[c] > 0 || crawler_screen[c] != bullet_screen[i]) continue;
+            if (bullet_x[i] < crawler_x[c] + crawler_w && bullet_x[i] + bullet_w > crawler_x[c] &&
+                bullet_y[i] < crawler_y[c] + crawler_h && bullet_y[i] + bullet_h > crawler_y[c]) {
+                bullet_active[i] = false;
+                crawler_hp[c] -= magnum_damage;
+                if (crawler_hp[c] <= 0) {
+                    crawler_hp[c] = 0;
+                    crawler_death_timer[c] = 6; // Delay before crawler disappears and drops refill
+                }
+                play_hit_sound(hit_sound);
+                break;
+            }
+        }
+        if (!bullet_active[i]) continue;
+
+        // 2. Hit Blue Jumping Enemies
+        for (int b = 0; b < max_blue; b++) {
+            if (!blue_alive[b] || blue_screen[b] != bullet_screen[i]) continue;
+            if (bullet_x[i] < blue_x[b] + blue_w && bullet_x[i] + bullet_w > blue_x[b] &&
+                bullet_y[i] < blue_y[b] + blue_h && bullet_y[i] + bullet_h > blue_y[b]) {
+                bullet_active[i] = false;
+                blue_hp[b] -= magnum_damage;
+                if (blue_hp[b] <= 0) {
+                    blue_alive[b] = false;
+                    spawn_coin(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay,
+                               coin_active, coin_next_slot, max_coins,
+                               blue_x[b] + blue_w * 0.5f, blue_y[b] + blue_h * 0.5f, blue_screen[b]);
+                }
+                play_hit_sound(hit_sound);
+                break;
+            }
+        }
+        if (!bullet_active[i]) continue;
+
+        // 3. Hit Flying Insects
+        for (int f = 0; f < max_insects; f++) {
+            if (!insect_alive[f] || insect_screen[f] != bullet_screen[i]) continue;
+            if (bullet_x[i] < insect_x[f] + insect_w && bullet_x[i] + bullet_w > insect_x[f] &&
+                bullet_y[i] < insect_y[f] + insect_h && bullet_y[i] + bullet_h > insect_y[f]) {
+                bullet_active[i] = false;
+                insect_hp[f] -= magnum_damage;
+                if (insect_hp[f] <= 0) {
+                    insect_alive[f] = false;
+                    spawn_coin(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay,
+                               coin_active, coin_next_slot, max_coins,
+                               insect_x[f] + insect_w * 0.5f, insect_y[f] + insect_h * 0.5f, insect_screen[f]);
+                }
+                play_hit_sound(hit_sound);
+                break;
+            }
+        }
+    }
+}
+
+void display_magnum_bullets(RenderWindow& window, float bullet_x[], float bullet_y[],
+                            int bullet_screen[], bool bullet_active[], const int max_bullets,
+                            int current_screen, float bullet_w, float bullet_h) {
+    RectangleShape bullet_rect(Vector2f(bullet_w, bullet_h));
+    bullet_rect.setFillColor(Color(255, 230, 90));
+    for (int i = 0; i < max_bullets; i++) {
+        if (!bullet_active[i] || bullet_screen[i] != current_screen) continue;
+        bullet_rect.setPosition(bullet_x[i], bullet_y[i]);
+        window.draw(bullet_rect);
+    }
+}
+
+void init_crawlers(bool crawler_alive[], int crawler_hp[], int crawler_death_timer[], const int max_crawlers, const int crawler_max_hp) {
+    for (int i = 0; i < max_crawlers; i++) {
+        crawler_alive[i] = false;
+        crawler_hp[i] = crawler_max_hp;
+        crawler_death_timer[i] = 0;
+    }
+}
+
+void spawn_next_crawler(int& spawned_count, int& spawn_timer, float player_x, int player_width, float crawler_x[], float crawler_y[], float crawler_vx[], float crawler_vy[], int crawler_screen[], bool crawler_alive[], bool crawler_on_ground[], int crawler_hp[], int crawler_death_timer[], const int crawler_max_hp, const int max_crawlers, const int crawler_width, const int crawler_height, const int current_screen, const int max_screens) {
     if (spawned_count >= max_crawlers) return;
     if (spawn_timer > 0) { spawn_timer--; return; }
 
     int i = spawned_count;
     int target_screen = current_screen;
     crawler_alive[i] = true;
-    crawler_gone[i] = false;
+    crawler_hp[i] = crawler_max_hp;
+    crawler_death_timer[i] = 0;
     crawler_x[i] = spawn_right_of_quinn_x(player_x, player_width, crawler_width, current_screen, max_screens, target_screen);
     crawler_screen[i] = target_screen;
     crawler_y[i] = (float)(-crawler_height);
     crawler_vy[i] = 0.0f;
     crawler_on_ground[i] = false;
     crawler_vx[i] = -2.4f;
-    crawler_facing_right[i] = false;
 
     spawned_count++;
-    spawn_timer = 80;
+    spawn_timer = 200;
 }
 
-void update_crawlers(float crawler_x[], float crawler_y[], float crawler_vx[], float crawler_vy[], int crawler_screen[], bool crawler_alive[], bool crawler_gone[], bool crawler_facing_right[], bool crawler_on_ground[], const int max_crawlers, const int crawler_width, const int crawler_height, const float gravity, const float terminal_velocity, const int current_screen, const int max_screens, float level_data[][MAX_PIECES][5], int piece_count[]) {
+void update_crawlers(float crawler_x[], float crawler_y[], float crawler_vx[], float crawler_vy[], int crawler_screen[], bool crawler_alive[], bool crawler_on_ground[], int crawler_death_timer[], const int max_crawlers, const int crawler_width, const int crawler_height, const float gravity, const float terminal_velocity, const float time_scale, const int max_screens, float level_data[][MAX_PIECES][5], int piece_count[],
+                     float refill_x[], float refill_y[], float refill_vy[], int refill_screen[], int refill_pickup_delay[], bool refill_active[], int& refill_next_slot, const int max_refills) {
     for (int i = 0; i < max_crawlers; i++) {
-        if (!crawler_alive[i] || crawler_gone[i] || crawler_screen[i] != current_screen) continue;
+        if (!crawler_alive[i]) continue;
+
+        // Hit-stun delay after fatal blow before crawler vanishes and spawns its refill reward
+        if (crawler_death_timer[i] > 0) {
+            crawler_death_timer[i]--;
+            if (crawler_death_timer[i] <= 0) {
+                crawler_alive[i] = false;
+                spawn_refill(refill_x, refill_y, refill_vy, refill_screen, refill_pickup_delay, refill_active, refill_next_slot, max_refills,
+                             crawler_x[i] + crawler_width * 0.5f, crawler_y[i] + crawler_height * 0.5f, crawler_screen[i]);
+            }
+            continue;
+        }
 
         if (!crawler_on_ground[i]) {
+            crawler_x[i] += crawler_vx[i] * time_scale;
             float old_bottom = crawler_y[i] + crawler_height;
-            crawler_y[i] += crawler_vy[i];
-            crawler_vy[i] += gravity;
+            crawler_y[i] += crawler_vy[i] * time_scale;
+            crawler_vy[i] += gravity * time_scale;
             if (crawler_vy[i] > terminal_velocity) crawler_vy[i] = terminal_velocity;
 
             float floor_y = find_floor(level_data, piece_count, crawler_screen[i], crawler_x[i], crawler_x[i] + crawler_width, old_bottom, crawler_y[i] + crawler_height);
@@ -1068,102 +1797,112 @@ void update_crawlers(float crawler_x[], float crawler_y[], float crawler_vx[], f
                 crawler_on_ground[i] = true;
             } else if (crawler_y[i] > screen_y) {
                 crawler_alive[i] = false;
-                crawler_gone[i] = true;
+                continue;
             }
         } else {
-            crawler_x[i] += crawler_vx[i];
-            float front_x = (crawler_vx[i] > 0.0f) ? crawler_x[i] + crawler_width : crawler_x[i];
+            crawler_x[i] += crawler_vx[i] * time_scale;
             float feet_y = crawler_y[i] + crawler_height;
 
-            // Reverse direction at block edges so crawlers patrol left to right on the blocks
-            if (find_floor(level_data, piece_count, crawler_screen[i], front_x - 2.0f, front_x + 2.0f, feet_y - 1.0f, feet_y + 1.0f) < 0.0f) {
-                crawler_x[i] -= crawler_vx[i];
-                crawler_vx[i] = -crawler_vx[i];
-                crawler_facing_right[i] = (crawler_vx[i] > 0.0f);
+            // Never reverse at block edges; drop down if walking off a raised platform
+            float floor_below = find_floor(level_data, piece_count, crawler_screen[i], crawler_x[i], crawler_x[i] + crawler_width, feet_y - 2.0f, feet_y + 4.0f);
+            if (floor_below < 0.0f) {
+                crawler_on_ground[i] = false;
             }
+        }
 
-            if (crawler_x[i] < 0.0f) {
+        // Advance across screens without reversing; disappear upon hitting the first frame boundary
+        if (crawler_screen[i] == 1 && crawler_x[i] <= 0.0f) {
+            crawler_alive[i] = false;
+        } else if (crawler_x[i] + crawler_width < 0.0f) {
+            crawler_screen[i]--;
+            crawler_x[i] = (float)(screen_x - crawler_width);
+            crawler_on_ground[i] = false;
+        } else if (crawler_x[i] > screen_x) {
+            if (crawler_screen[i] < max_screens) {
+                crawler_screen[i]++;
                 crawler_x[i] = 0.0f;
-                crawler_vx[i] = -crawler_vx[i];
-                crawler_facing_right[i] = true;
-            } else if (crawler_x[i] + crawler_width > screen_x) {
-                crawler_x[i] = (float)(screen_x - crawler_width);
-                crawler_vx[i] = -crawler_vx[i];
-                crawler_facing_right[i] = false;
+                crawler_on_ground[i] = false;
+            } else {
+                crawler_alive[i] = false;
             }
         }
     }
 }
 
-void display_crawlers(RenderWindow& window, Sprite& crawler_sprite, Texture& crawler_texture, float crawler_x[], float crawler_y[], int crawler_screen[], bool crawler_alive[], bool crawler_gone[], bool crawler_facing_right[], const int max_crawlers, const int crawler_width, const int current_screen, const float crawler_scale) {
+
+void display_crawlers(RenderWindow& window, Sprite& crawler_sprite, Texture& crawler_texture, float crawler_x[], float crawler_y[], int crawler_screen[], bool crawler_alive[], int crawler_death_timer[], const int max_crawlers, const int crawler_width, const int current_screen, const float crawler_scale) {
     crawler_sprite.setTexture(crawler_texture, true);
     for (int i = 0; i < max_crawlers; i++) {
-        if (!crawler_alive[i] || crawler_gone[i] || crawler_screen[i] != current_screen) continue;
-        float scale_x = crawler_facing_right[i] ? crawler_scale : -crawler_scale;
-        float draw_x = crawler_facing_right[i] ? crawler_x[i] : crawler_x[i] + crawler_width;
-        crawler_sprite.setScale(scale_x, crawler_scale);
-        crawler_sprite.setPosition(draw_x, crawler_y[i]);
+        if (!crawler_alive[i] || crawler_screen[i] != current_screen) continue;
+        crawler_sprite.setScale(-crawler_scale, crawler_scale);
+        crawler_sprite.setPosition(crawler_x[i] + crawler_width, crawler_y[i]);
         window.draw(crawler_sprite);
     }
 }
 
-void init_blue_enemies(bool blue_alive[], bool blue_gone[], const int max_blue_enemies) {
+void init_blue_enemies(bool blue_alive[], int blue_hp[], const int max_blue_enemies, const int blue_max_hp) {
     for (int i = 0; i < max_blue_enemies; i++) {
         blue_alive[i] = false;
-        blue_gone[i] = false;
+        blue_hp[i] = blue_max_hp;
     }
 }
 
-void spawn_next_blue_enemy(int& spawned_count, int& spawn_timer, float player_x, int player_width, float blue_x[], float blue_y[], float blue_vx[], float blue_vy[], int blue_jump_timer[], int blue_screen[], bool blue_alive[], bool blue_gone[], bool blue_facing_right[], bool blue_on_ground[], const int max_blue_enemies, const int blue_width, const int blue_height, const int current_screen, const int max_screens) {
+void spawn_next_blue_enemy(int& spawned_count, int& spawn_timer, float player_x, int player_width, float blue_x[], float blue_y[], float blue_vx[], float blue_vy[], int blue_jump_timer[], int blue_screen[], bool blue_alive[], bool blue_on_ground[], int blue_hp[], const int blue_max_hp, const int max_blue_enemies, const int blue_width, const int blue_height, const int current_screen, const int max_screens) {
     if (spawned_count >= max_blue_enemies) return;
     if (spawn_timer > 0) { spawn_timer--; return; }
 
     int i = spawned_count;
     int target_screen = current_screen;
     blue_alive[i] = true;
-    blue_gone[i] = false;
+    blue_hp[i] = blue_max_hp;
     blue_x[i] = spawn_right_of_quinn_x(player_x, player_width, blue_width, current_screen, max_screens, target_screen);
     blue_screen[i] = target_screen;
     blue_y[i] = (float)(-blue_height);
     blue_vx[i] = 0.0f;
     blue_vy[i] = 0.0f;
     blue_on_ground[i] = false;
-    blue_facing_right[i] = false;
     blue_jump_timer[i] = 20 + rand() % 35;
 
     spawned_count++;
-    spawn_timer = 80;
+    spawn_timer = 200;
 }
 
-void update_blue_enemies(float player_x, float blue_x[], float blue_y[], float blue_vx[], float blue_vy[], int blue_jump_timer[], int blue_screen[], bool blue_alive[], bool blue_gone[], bool blue_facing_right[], bool blue_on_ground[], const int max_blue_enemies, const int blue_width, const int blue_height, const float gravity, const float terminal_velocity, const int current_screen, const int max_screens, float level_data[][MAX_PIECES][5], int piece_count[]) {
+void update_blue_enemies(float blue_x[], float blue_y[], float blue_vx[], float blue_vy[], int blue_jump_timer[], int blue_screen[], bool blue_alive[], bool blue_on_ground[], const int max_blue_enemies, const int blue_width, const int blue_height, const float gravity, const float terminal_velocity, const float time_scale, const int max_screens, float level_data[][MAX_PIECES][5], int piece_count[]) {
     for (int i = 0; i < max_blue_enemies; i++) {
-        if (!blue_alive[i] || blue_gone[i] || blue_screen[i] != current_screen) continue;
+        if (!blue_alive[i]) continue;
 
         if (blue_on_ground[i]) {
-            blue_facing_right[i] = (player_x > blue_x[i]);
             if (blue_jump_timer[i] > 0) {
                 blue_jump_timer[i]--;
             } else {
                 float jump_speed_x = 2.6f + (float)(rand() % 15) / 10.0f;
                 blue_vy[i] = -10.5f - (float)(rand() % 4);
-                blue_vx[i] = blue_facing_right[i] ? jump_speed_x : -jump_speed_x;
+                blue_vx[i] = -jump_speed_x;
                 blue_on_ground[i] = false;
             }
         } else {
-            blue_x[i] += blue_vx[i];
-            if (blue_x[i] < 0.0f) {
-                blue_x[i] = 0.0f;
-                blue_vx[i] = -blue_vx[i];
-                blue_facing_right[i] = true;
-            } else if (blue_x[i] + blue_width > screen_x) {
+            blue_x[i] += blue_vx[i] * time_scale;
+
+            // Advance across screens without reversing; disappear upon hitting the first frame boundary
+            if (blue_screen[i] == 1 && blue_x[i] <= 0.0f) {
+                blue_alive[i] = false;
+                continue;
+            } else if (blue_x[i] + blue_width < 0.0f) {
+                blue_screen[i]--;
                 blue_x[i] = (float)(screen_x - blue_width);
-                blue_vx[i] = -blue_vx[i];
-                blue_facing_right[i] = false;
+            } else if (blue_x[i] > screen_x) {
+                if (blue_screen[i] < max_screens) {
+                    blue_screen[i]++;
+                    blue_x[i] = 0.0f;
+                } else {
+                    blue_alive[i] = false;
+                    continue;
+                }
             }
 
             float old_bottom = blue_y[i] + blue_height;
-            blue_y[i] += blue_vy[i];
-            blue_vy[i] += gravity;
+            blue_y[i] += blue_vy[i] * time_scale;
+            blue_vy[i] += gravity * time_scale;
             if (blue_vy[i] > terminal_velocity) blue_vy[i] = terminal_velocity;
 
             float floor_y = -1.0f;
@@ -1178,34 +1917,31 @@ void update_blue_enemies(float player_x, float blue_x[], float blue_y[], float b
                 blue_jump_timer[i] = 25 + rand() % 40;
             } else if (blue_y[i] > screen_y) {
                 blue_alive[i] = false;
-                blue_gone[i] = true;
             }
         }
     }
 }
 
-void display_blue_enemies(RenderWindow& window, Sprite& blue_sprite, Texture& blue_stand_texture, Texture& blue_jump_texture, float blue_x[], float blue_y[], int blue_screen[], bool blue_alive[], bool blue_gone[], bool blue_facing_right[], bool blue_on_ground[], const int max_blue_enemies, const int blue_width, const int current_screen, const float blue_scale) {
+void display_blue_enemies(RenderWindow& window, Sprite& blue_sprite, Texture& blue_stand_texture, Texture& blue_jump_texture, float blue_x[], float blue_y[], int blue_screen[], bool blue_alive[], bool blue_on_ground[], const int max_blue_enemies, const int blue_width, const int current_screen, const float blue_scale) {
     for (int i = 0; i < max_blue_enemies; i++) {
-        if (!blue_alive[i] || blue_gone[i] || blue_screen[i] != current_screen) continue;
+        if (!blue_alive[i] || blue_screen[i] != current_screen) continue;
         if (blue_on_ground[i]) blue_sprite.setTexture(blue_stand_texture, true);
         else blue_sprite.setTexture(blue_jump_texture, true);
 
-        float scale_x = blue_facing_right[i] ? blue_scale : -blue_scale;
-        float draw_x = blue_facing_right[i] ? blue_x[i] : blue_x[i] + blue_width;
-        blue_sprite.setScale(scale_x, blue_scale);
-        blue_sprite.setPosition(draw_x, blue_y[i]);
+        blue_sprite.setScale(-blue_scale, blue_scale);
+        blue_sprite.setPosition(blue_x[i] + blue_width, blue_y[i]);
         window.draw(blue_sprite);
     }
 }
 
-void init_flying_insects(bool insect_alive[], bool insect_gone[], const int max_insects) {
+void init_flying_insects(bool insect_alive[], int insect_hp[], const int max_insects, const int insect_max_hp) {
     for (int i = 0; i < max_insects; i++) {
         insect_alive[i] = false;
-        insect_gone[i] = false;
+        insect_hp[i] = insect_max_hp;
     }
 }
 
-void spawn_next_flying_insect(int& spawned_count, int& spawn_timer, float player_x, int player_width, float insect_x[], float insect_y[], float insect_base_y[], float insect_vx[], float insect_wave_angle[], int insect_screen[], bool insect_alive[], bool insect_gone[], bool insect_facing_right[], const int max_insects, const int insect_width, const int insect_height, const int current_screen, const int max_screens, const int ground_y) {
+void spawn_next_flying_insect(int& spawned_count, int& spawn_timer, float player_x, int player_width, float insect_x[], float insect_y[], float insect_base_y[], float insect_vx[], float insect_wave_angle[], int insect_screen[], bool insect_alive[], int insect_hp[], const int insect_max_hp, const int max_insects, const int insect_width, const int insect_height, const int current_screen, const int max_screens, const int ground_y) {
     if (spawned_count >= max_insects) return;
     if (spawn_timer > 0) { spawn_timer--; return; }
 
@@ -1222,7 +1958,7 @@ void spawn_next_flying_insect(int& spawned_count, int& spawn_timer, float player
     }
 
     insect_alive[i] = true;
-    insect_gone[i] = false;
+    insect_hp[i] = insect_max_hp;
     insect_screen[i] = target_screen;
     insect_base_y[i] = (float)(min_fly_y + rand() % (max_fly_y - min_fly_y));
     insect_wave_angle[i] = (float)(rand() % 628) / 100.0f;
@@ -1231,61 +1967,136 @@ void spawn_next_flying_insect(int& spawned_count, int& spawn_timer, float player
     // Spawn from the right side ahead of Quinn (never on Quinn's left)
     insect_x[i] = right_spawn_x;
     insect_vx[i] = -3.2f;
-    insect_facing_right[i] = false;
 
     spawned_count++;
-    spawn_timer = 80;
+    spawn_timer = 200;
 }
 
-void update_flying_insects(float insect_x[], float insect_y[], float insect_base_y[], float insect_vx[], float insect_wave_angle[], int insect_screen[], bool insect_alive[], bool insect_gone[], bool insect_facing_right[], const int max_insects, const int insect_width, const int insect_height, const int current_screen, const int max_screens, const int ground_y) {
+void update_flying_insects(float insect_x[], float insect_y[], float insect_base_y[], float insect_vx[], float insect_wave_angle[], int insect_screen[], bool insect_alive[], const int max_insects, const int insect_width, const int insect_height, const float time_scale, const int max_screens, const int ground_y) {
     for (int i = 0; i < max_insects; i++) {
-        if (!insect_alive[i] || insect_gone[i] || insect_screen[i] != current_screen) continue;
-        insect_x[i] += insect_vx[i];
+        if (!insect_alive[i]) continue;
+        insect_x[i] += insect_vx[i] * time_scale;
 
-        if (insect_x[i] < 0.0f) {
-            insect_x[i] = 0.0f;
-            insect_vx[i] = -insect_vx[i];
-            insect_facing_right[i] = true;
-        } else if (insect_x[i] + insect_width > screen_x) {
+        // Advance across screens without reversing; disappear upon hitting the first frame boundary
+        if (insect_screen[i] == 1 && insect_x[i] <= 0.0f) {
+            insect_alive[i] = false;
+            continue;
+        } else if (insect_x[i] + insect_width < 0.0f) {
+            insect_screen[i]--;
             insect_x[i] = (float)(screen_x - insect_width);
-            insect_vx[i] = -insect_vx[i];
-            insect_facing_right[i] = false;
+        } else if (insect_x[i] > screen_x) {
+            if (insect_screen[i] < max_screens) {
+                insect_screen[i]++;
+                insect_x[i] = 0.0f;
+            } else {
+                insect_alive[i] = false;
+                continue;
+            }
         }
 
-        insect_wave_angle[i] += 0.07f;
+        insect_wave_angle[i] += 0.07f * time_scale;
         insect_y[i] = insect_base_y[i] + sin(insect_wave_angle[i]) * 45.0f;
         if (insect_y[i] < 0.0f) insect_y[i] = 0.0f;
         else if (insect_y[i] + insect_height > ground_y) insect_y[i] = (float)(ground_y - insect_height);
     }
 }
 
-void display_flying_insects(RenderWindow& window, Sprite& insect_sprite, Texture& insect_texture, float insect_x[], float insect_y[], int insect_screen[], bool insect_alive[], bool insect_gone[], bool insect_facing_right[], const int max_insects, const int insect_width, const int current_screen, const float insect_scale) {
+void display_flying_insects(RenderWindow& window, Sprite& insect_sprite, Texture& insect_texture, float insect_x[], float insect_y[], int insect_screen[], bool insect_alive[], const int max_insects, const int insect_width, const int current_screen, const float insect_scale) {
     insect_sprite.setTexture(insect_texture, true);
     for (int i = 0; i < max_insects; i++) {
-        if (!insect_alive[i] || insect_gone[i] || insect_screen[i] != current_screen) continue;
-        float scale_x = insect_facing_right[i] ? insect_scale : -insect_scale;
-        float draw_x = insect_facing_right[i] ? insect_x[i] : insect_x[i] + insect_width;
-        insect_sprite.setScale(scale_x, insect_scale);
-        insect_sprite.setPosition(draw_x, insect_y[i]);
+        if (!insect_alive[i] || insect_screen[i] != current_screen) continue;
+        insect_sprite.setScale(-insect_scale, insect_scale);
+        insect_sprite.setPosition(insect_x[i] + insect_width, insect_y[i]);
         window.draw(insect_sprite);
     }
 }
 
-void init_coins(bool coin_active[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], const int max_coins) {
+void init_refills(bool active[], int screen[], int pickup_delay[], const int max_items) {
+    for (int i = 0; i < max_items; ++i) {
+        active[i] = false;
+        screen[i] = 1;
+        pickup_delay[i] = 0;
+    }
+}
+
+void spawn_refill(float x[], float y[], float vy[], int screen[], int pickup_delay[], bool active[], int& next_slot, const int max_items, float sx, float sy, int item_screen) {
+    int slot = -1;
+    for (int i = 0; i < max_items; ++i) if (!active[i]) { slot = i; break; }
+    if (slot < 0) { slot = next_slot; next_slot = (next_slot + 1) % max_items; }
+    active[slot] = true;
+    screen[slot] = item_screen;
+    x[slot] = sx - 16.0f;
+    y[slot] = sy - 16.0f;
+    vy[slot] = -12.0f;
+    pickup_delay[slot] = 20; // Same pickup delay before display/collection as coins
+}
+
+void update_refills(float x[], float y[], float vy[], int screen[], int pickup_delay[], bool active[], const int max_items, const float g, const int current_screen,
+                    float px, float py, int pw, int ph, int& magnum_ammo, const int max_magnum_ammo, int& magnum_boost_timer, Sound& pickup_sound, float level_data[][MAX_PIECES][5], int piece_count[]) {
+    const float item_size = 36.0f;
+    for (int i = 0; i < max_items; ++i) {
+        if (!active[i]) continue;
+        if (pickup_delay[i] > 0) pickup_delay[i]--;
+
+        float next_y = y[i] + vy[i];
+        float item_floor = -1.0f;
+        if (vy[i] >= 0.0f) {
+            item_floor = find_floor(level_data, piece_count, screen[i], x[i], x[i] + item_size, y[i] + item_size, next_y + item_size);
+        }
+        if (item_floor >= 0.0f) {
+            y[i] = item_floor - item_size;
+            vy[i] = 0.0f;
+        } else {
+            y[i] = next_y;
+            vy[i] += g;
+            if (y[i] > screen_y) { active[i] = false; continue; }
+        }
+
+        if (screen[i] == current_screen && pickup_delay[i] <= 0) {
+            if (px < x[i] + item_size && px + pw > x[i] && py < y[i] + item_size && py + ph > y[i]) {
+                active[i] = false;
+                pickup_sound.play();
+                // Page 11: Killing a Spiked Crawler rewards extra ammo or a temporary damage boost for .44 Magnum
+                if (rand() % 2 == 0) {
+                    magnum_ammo = min(max_magnum_ammo, magnum_ammo + 5);
+                } else {
+                    magnum_boost_timer = 420; // 7 seconds of 2x Magnum damage
+                }
+            }
+        }
+    }
+}
+
+void display_refills(RenderWindow& window, Sprite& sprite, Texture& texture, float x[], float y[], int screen[], bool active[], const int max_items, int current_screen) {
+    sprite.setTexture(texture, true);
+    const unsigned int texture_width = texture.getSize().x;
+    const unsigned int texture_height = texture.getSize().y;
+    float scale = texture_height > 0 ? 36.0f / (float)texture_height : 1.0f;
+    sprite.setScale(scale, scale);
+    for (int i = 0; i < max_items; ++i) {
+        if (!active[i] || screen[i] != current_screen) continue;
+        sprite.setPosition(x[i], y[i]);
+        window.draw(sprite);
+    }
+}
+
+void init_coins(bool coin_active[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], const int max_coins) {
     for (int i = 0; i < max_coins; i++) {
         coin_active[i] = false;
+        coin_screen[i] = 1;
         coin_frame[i] = 0;
         coin_anim_timer[i] = 0;
         coin_pickup_delay[i] = 0;
     }
 }
 
-void spawn_coin(float coin_x[], float coin_y[], float coin_vy[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], int& coin_next_slot, const int max_coins, float spawn_x, float spawn_y) {
+void spawn_coin(float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], int& coin_next_slot, const int max_coins, float spawn_x, float spawn_y, int item_screen) {
     int slot = -1;
     for (int i = 0; i < max_coins; i++) { if (!coin_active[i]) { slot = i; break; } }
     if (slot == -1) { slot = coin_next_slot; coin_next_slot = (coin_next_slot + 1) % max_coins; }
 
     coin_active[slot] = true;
+    coin_screen[slot] = item_screen;
     coin_x[slot] = spawn_x;
     coin_y[slot] = spawn_y;
     coin_vy[slot] = -12.0f;
@@ -1294,7 +2105,7 @@ void spawn_coin(float coin_x[], float coin_y[], float coin_vy[], int coin_frame[
     coin_pickup_delay[slot] = 20;
 }
 
-void update_coins(float coin_x[], float coin_y[], float coin_vy[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], const int max_coins, const float coin_gravity, const int current_screen, const float coin_radius, float player_x, float player_y, int player_width, int player_height, int& score, Sound& coin_sound, float level_data[][MAX_PIECES][5], int piece_count[]) {
+void update_coins(float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], const int max_coins, const float coin_gravity, const int current_screen, const float coin_radius, float player_x, float player_y, int player_width, int player_height, Sound& coin_sound, int& coins_collected, float level_data[][MAX_PIECES][5], int piece_count[]) {
     for (int i = 0; i < max_coins; i++) {
         if (!coin_active[i]) continue;
         if (coin_pickup_delay[i] > 0) coin_pickup_delay[i]--;
@@ -1305,7 +2116,7 @@ void update_coins(float coin_x[], float coin_y[], float coin_vy[], int coin_fram
         float next_y = coin_y[i] + coin_vy[i];
         float coin_floor = -1.0f;
         if (coin_vy[i] >= 0.0f) {
-            coin_floor = find_floor(level_data, piece_count, current_screen, coin_x[i] - coin_radius, coin_x[i] + coin_radius, coin_y[i] + coin_radius, next_y + coin_radius);
+            coin_floor = find_floor(level_data, piece_count, coin_screen[i], coin_x[i] - coin_radius, coin_x[i] + coin_radius, coin_y[i] + coin_radius, next_y + coin_radius);
         }
         if (coin_floor >= 0.0f) {
             coin_y[i] = coin_floor - coin_radius;
@@ -1316,28 +2127,284 @@ void update_coins(float coin_x[], float coin_y[], float coin_vy[], int coin_fram
             if (coin_y[i] - coin_radius > screen_y) { coin_active[i] = false; continue; }
         }
 
-        if (coin_pickup_delay[i] <= 0) {
+        if (coin_screen[i] == current_screen && coin_pickup_delay[i] <= 0) {
             float coin_left = coin_x[i] - coin_radius;
             float coin_top = coin_y[i] - coin_radius;
             float coin_size = coin_radius * 2.0f;
             if (player_x < coin_left + coin_size && player_x + player_width > coin_left &&
                 player_y < coin_top + coin_size && player_y + player_height > coin_top) {
                 coin_active[i] = false;
-                score += 100;
+                coins_collected++;
                 coin_sound.play();
             }
         }
     }
 }
 
-void display_coins(RenderWindow& window, Sprite& coin_sprite, Texture& coin_texture, float coin_x[], float coin_y[], int coin_frame[], bool coin_active[], const int max_coins, const int coin_frame_w, const int coin_frame_h, const float coin_scale) {
+void display_coins(RenderWindow& window, Sprite& coin_sprite, Texture& coin_texture, float coin_x[], float coin_y[], int coin_screen[], int coin_frame[], bool coin_active[], const int max_coins, const int current_screen, const int coin_frame_w, const int coin_frame_h, const float coin_scale) {
     coin_sprite.setTexture(coin_texture, false);
     coin_sprite.setOrigin(coin_frame_w * 0.5f, coin_frame_h * 0.5f);
     coin_sprite.setScale(coin_scale, coin_scale);
     for (int i = 0; i < max_coins; i++) {
-        if (!coin_active[i]) continue;
+        if (!coin_active[i] || coin_screen[i] != current_screen) continue;
         coin_sprite.setTextureRect(IntRect(coin_frame[i] * coin_frame_w, 0, coin_frame_w, coin_frame_h));
         coin_sprite.setPosition(coin_x[i], coin_y[i]);
         window.draw(coin_sprite);
+    }
+}
+
+// One line of PressStart2P text. The font is monospaced: every character is exactly 'size' px wide.
+// Writes 'value' into out[] as text, right-aligned with leading spaces up to 'width' characters
+void number_to_text(int value, int width, char out[]) {
+    if (value < 0) value = 0;
+    char digits[12];
+    int count = 0;
+    do {
+        digits[count++] = (char)('0' + value % 10);
+        value /= 10;
+    } while (value > 0);
+
+    int pos = 0;
+    for (int i = count; i < width; ++i) out[pos++] = ' ';
+    for (int i = count - 1; i >= 0; --i) out[pos++] = digits[i];
+    out[pos] = '\0';
+}
+
+// One line of PressStart2P text. The font is monospaced: every character is exactly 'size' px wide.
+void draw_hud_text(RenderWindow& window, Font& font, const char text[], float x, float y, unsigned int size) {
+    Text label(text, font, size);
+    label.setFillColor(Color::White);
+    label.setPosition(x, y);
+    window.draw(label);
+}
+
+// Draw HUD rectangles directly with SFML shapes; no generated pixel texture/Image.
+void draw_hud_rect(RenderWindow& window, float x, float y, float w, float h, Color color) {
+    RectangleShape rect;
+    rect.setSize(Vector2f(w, h));
+    rect.setPosition(x, y);
+    rect.setFillColor(color);
+    window.draw(rect);
+}
+
+// Segmented bar like the NES one: 'filled' bright segments followed by empty (black, light outline) segments.
+void draw_hud_bar(RenderWindow& window, float x, float y, int filled, int total, Color fill_color, Color edge_color, float seg_w, float seg_h) {
+    const float gap = 3.0f;
+    for (int i = 0; i < total; ++i) {
+        float sx = x + i * (seg_w + gap);
+        if (i < filled) {
+            draw_hud_rect(window, sx, y, seg_w, seg_h, fill_color);
+        } else {
+            draw_hud_rect(window, sx, y, seg_w, seg_h, edge_color);
+            draw_hud_rect(window, sx + 1.0f, y + 1.0f, seg_w - 2.0f, seg_h - 2.0f, Color::Black);
+        }
+    }
+}
+
+void display_hud(RenderWindow& window, Font& font, bool font_loaded, Sprite& hud_sprite,
+                 Texture& weapon_texture, Texture& bullet_texture, Texture& grenade_texture, Texture& coin_texture,
+                 const int coin_frame_w, const int coin_frame_h,
+                 int score, int time_left, int lives, int coins_collected, int magnum_ammo, int grenades_left,
+                 int selected_weapon, int player_hp, const int base_max_hp, float enemy_ratio, float hud_top) {
+    const unsigned int fs = 28;                 // text size (px per character)
+    const float row1 = hud_top + 34.0f;
+    const float row2 = hud_top + 80.0f;
+    const float row3 = hud_top + 126.0f;
+    const float icon = 32.0f;                   // icon box for the small ammo / coin icons
+
+    // ---- Column 1: SCORE / STAGE ----
+    if (font_loaded) {
+        char score_text[16];
+        number_to_text(score, 6, score_text);
+        draw_hud_text(window, font, "SCORE", 30.0f, row1, fs);
+        draw_hud_text(window, font, score_text, 30.0f, row2, fs);
+        draw_hud_text(window, font, "STAGE 2-1", 30.0f, row3, fs);
+    }
+
+    // ---- Column 2: .44 Magnum bullets (row 1) and grenades (row 2) ----
+    int bullet_w = (int)bullet_texture.getSize().x;
+    int bullet_h = (int)bullet_texture.getSize().y;
+    if (bullet_w > 0 && bullet_h > 0) {
+        float s = icon / (float)(bullet_w > bullet_h ? bullet_w : bullet_h);
+        hud_sprite.setTexture(bullet_texture, true);
+        hud_sprite.setScale(s, s);
+        hud_sprite.setPosition(310.0f, row1 + (icon - bullet_h * s) * 0.5f);
+        hud_sprite.setColor(magnum_ammo > 0 ? Color::White : Color(90, 90, 90));
+        window.draw(hud_sprite);
+    }
+    int grenade_tex_w = (int)grenade_texture.getSize().x;
+    int grenade_h = (int)grenade_texture.getSize().y;
+    if (grenade_tex_w > 0 && grenade_h > 0) {
+        int grenade_w = (grenade_tex_w >= 3) ? (grenade_tex_w / 3) : grenade_tex_w;   // first frame of grenade.png
+        float s = icon / (float)(grenade_w > grenade_h ? grenade_w : grenade_h);
+        hud_sprite.setTexture(grenade_texture, true);
+        hud_sprite.setTextureRect(IntRect(0, 0, grenade_w, grenade_h));
+        hud_sprite.setScale(s, s);
+        hud_sprite.setPosition(310.0f + (icon - grenade_w * s) * 0.5f, row2 + (icon - grenade_h * s) * 0.5f);
+        hud_sprite.setColor(grenades_left > 0 ? Color::White : Color(90, 90, 90));
+        window.draw(hud_sprite);
+    }
+    if (font_loaded) {
+        char ammo_text[16];
+        number_to_text(magnum_ammo, 1, ammo_text);
+        draw_hud_text(window, font, ammo_text, 354.0f, row1, fs);
+        number_to_text(grenades_left, 1, ammo_text);
+        draw_hud_text(window, font, ammo_text, 354.0f, row2, fs);
+    }
+    hud_sprite.setColor(Color::White);
+
+    // ---- Column 3: TIME, and the three weapon boxes (rows 2-3) ----
+    if (font_loaded) {
+        char time_text[24] = "TIME ";
+        number_to_text(time_left, 3, time_text + 5);
+        draw_hud_text(window, font, time_text, 430.0f, row1, fs);
+    }
+    int weapon_tex_w = (int)weapon_texture.getSize().x;
+    int weapon_tex_h = (int)weapon_texture.getSize().y;
+    if (weapon_tex_w >= 3 && weapon_tex_h > 0) {
+        const int cell_w = weapon_tex_w / 3;
+        const float box_h = 74.0f;
+        const float s = box_h / (float)weapon_tex_h;
+        const float box_w = cell_w * s;
+        const float box_y = row2;
+        for (int i = 0; i < 3; ++i) {
+            float bx = 430.0f + i * (box_w + 8.0f);
+            hud_sprite.setTexture(weapon_texture, true);
+            hud_sprite.setTextureRect(IntRect(i * cell_w, 0, cell_w, weapon_tex_h));
+            hud_sprite.setScale(s, s);
+            hud_sprite.setPosition(bx, box_y);
+            hud_sprite.setColor(i == selected_weapon ? Color::White : Color(110, 110, 110));
+            window.draw(hud_sprite);
+            if (i == selected_weapon) {
+                // Orange frame (3 px) around the selected weapon
+                Color orange(255, 170, 60);
+                draw_hud_rect(window, bx, box_y, box_w, 3.0f, orange);
+                draw_hud_rect(window, bx, box_y + box_h - 3.0f, box_w, 3.0f, orange);
+                draw_hud_rect(window, bx, box_y, 3.0f, box_h, orange);
+                draw_hud_rect(window, bx + box_w - 3.0f, box_y, 3.0f, box_h, orange);
+            }
+        }
+        hud_sprite.setColor(Color::White);
+    }
+
+    // ---- Column 4: lives ("P2") and collected coins ----
+    if (font_loaded) {
+        char lives_text[16] = "P";
+        number_to_text(lives, 1, lives_text + 1);
+        draw_hud_text(window, font, lives_text, 690.0f, row1, fs);
+    }
+    if (coin_texture.getSize().x > 0 && coin_frame_h > 0) {
+        float s = icon / (float)coin_frame_h;
+        hud_sprite.setTexture(coin_texture, true);
+        hud_sprite.setTextureRect(IntRect(0, 0, coin_frame_w, coin_frame_h));
+        hud_sprite.setScale(s, s);
+        hud_sprite.setPosition(800.0f, row1);
+        window.draw(hud_sprite);
+    }
+    if (font_loaded) {
+        char coin_text[16];
+        number_to_text(coins_collected, 1, coin_text);
+        draw_hud_text(window, font, coin_text, 842.0f, row1, fs);
+    }
+
+    // ---- Health bars: P = Quinn, E = enemy/boss (only drawn when enemy_ratio >= 0) ----
+    const int segments = 24;
+    const float bar_x = 730.0f;
+    int filled = 0;
+    if (player_hp > 0) {
+        int capped = player_hp > base_max_hp ? base_max_hp : player_hp;
+        filled = (capped * segments + base_max_hp - 1) / base_max_hp;
+    }
+    // Chicken overheal (HP above the normal maximum) turns the full bar gold
+    Color hp_color = (player_hp > base_max_hp) ? Color(255, 215, 80) : Color(245, 175, 100);
+    draw_hud_bar(window, bar_x, row2 + 2.0f, filled, segments, hp_color, Color(210, 210, 210), 12.0f, 24.0f);
+    if (font_loaded) {
+        draw_hud_text(window, font, "P", 690.0f, row2, fs);
+        draw_hud_text(window, font, "E", 690.0f, row3, fs);
+    }
+    if (enemy_ratio >= 0.0f) {
+        int enemy_filled = (int)(enemy_ratio * segments + 0.999f);
+        draw_hud_bar(window, bar_x, row3 + 2.0f, enemy_filled, segments, Color(220, 60, 40), Color(210, 210, 210), 12.0f, 24.0f);
+    }
+}
+
+// Identical generation & 6-second lifetime instructions for the 2 Clocks and 2 Chickens per level (Pages 11-12)
+void init_level_powerups(float x[], float y[], float vy[], int screen[], int spawn_delay[], int life_timer[], bool active[], const int count, const int max_screens) {
+    // Start items on Quinn's starting screen, positioned on random grid cells.
+    for (int i = 0; i < count; ++i) {
+        active[i] = true;
+        screen[i] = 1;
+        const int grid_cell = 80;
+        const int grid_columns = (screen_x - 80) / grid_cell;
+        const int grid_rows = ((screen_y - HUD_HEIGHT) - 80) / grid_cell;
+        x[i] = 40.0f + (float)(rand() % grid_columns) * (float)grid_cell;
+        y[i] = 40.0f + (float)(rand() % grid_rows) * (float)grid_cell;
+        vy[i] = 0.0f;
+        spawn_delay[i] = 0;
+        life_timer[i] = 360;
+    }
+}
+
+void update_level_powerups(float x[], float y[], float vy[], int screen[], int spawn_delay[], int life_timer[], bool active[], const int count, const float g, const int current_screen,
+                           float px, float py, int pw, int ph, int& time_dilation_timer, int& player_hp, int& damage_reduction_timer, bool is_clock, Sound& pickup_sound, float level_data[][MAX_PIECES][5], int piece_count[]) {
+    const float item_size = 40.0f;
+    for (int i = 0; i < count; ++i) {
+        // Each type has exactly two spawn slots for the level.
+        // Once collected or expired, an item stays gone; no respawning creates extras.
+        if (!active[i]) {
+            continue;
+        }
+
+        // Disappears after 6 seconds if not collected
+        life_timer[i]--;
+        if (life_timer[i] <= 0) {
+            active[i] = false;
+            continue;
+        }
+
+        float next_y = y[i] + vy[i];
+        float floor_y = -1.0f;
+        if (vy[i] >= 0.0f) {
+            floor_y = find_floor(level_data, piece_count, screen[i], x[i], x[i] + item_size, y[i] + item_size, next_y + item_size);
+        }
+        if (floor_y >= 0.0f) {
+            y[i] = floor_y - item_size;
+            vy[i] = 0.0f;
+        } else {
+            y[i] = next_y;
+            vy[i] += g;
+            if (y[i] > screen_y) {
+                active[i] = false;
+                continue;
+            }
+        }
+
+        if (screen[i] == current_screen) {
+            if (px < x[i] + item_size && px + pw > x[i] && py < y[i] + item_size && py + ph > y[i]) {
+                active[i] = false;
+                pickup_sound.play();
+                if (is_clock) {
+                    // Page 11: Time Dilation — enemies, projectiles and bullets move at 50% speed for 7s
+                    time_dilation_timer = 420;
+                } else {
+                    // Page 12: Health Regeneration — restores 100 HP (carries over into next life) & 75% damage reduction for 4s
+                    player_hp += 100;
+                    damage_reduction_timer = 240;
+                }
+            }
+        }
+    }
+}
+
+void display_level_powerups(RenderWindow& window, Sprite& sprite, Texture& texture, float x[], float y[], int screen[], bool active[], const int count, int current_screen, float target_size) {
+    sprite.setTexture(texture, true);
+    const unsigned int texture_width = texture.getSize().x;
+    const unsigned int texture_height = texture.getSize().y;
+    float scale = texture_height > 0 ? target_size / (float)texture_height : 1.0f;
+    sprite.setScale(scale, scale);
+    for (int i = 0; i < count; ++i) {
+        if (!active[i] || screen[i] != current_screen) continue;
+        sprite.setPosition(x[i], y[i]);
+        window.draw(sprite);
     }
 }
