@@ -12,23 +12,25 @@ int screen_x = 1136;
 int screen_y = 896;
 
 const int TILE = 28;
+const int MAX_LEVELS = 5;
+const int MAX_SCREENS = 4;
 const int MAX_PIECES = 25;
 // Reserve bottom HUD area
 const float HUD_HEIGHT = 112.0f;
 
 void display_background(RenderWindow&, Sprite&, Sprite&);
 void draw_level(RenderWindow&, Sprite&, Texture&, Texture&,
-                float[][MAX_PIECES][5], int[], int);
+                float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int, int);
 void play_hit_sound(Sound&);
-bool check_solid_collision(float[][MAX_PIECES][5], int[], int, float, float, float, float);
-float find_floor(float[][MAX_PIECES][5], int[], int, float, float, float, float);
-float find_ceiling(float[][MAX_PIECES][5], int[], int, float, float, float, float);
-bool find_ladder(float[][MAX_PIECES][5], int[], int, float, float&, float&, float&);
+bool check_solid_collision(float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int, int, float, float, float, float);
+float find_floor(float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int, int, float, float, float, float);
+float find_ceiling(float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int, int, float, float, float, float);
+bool find_ladder(float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int, int, float, float&, float&, float&);
 float spawn_right_of_quinn_x(float, int, int, int, int, int&);
 
-void player_kneel(float&, int&, const int, const int, bool&, bool, bool, float, int, int, bool, float[][MAX_PIECES][5], int[]);
-void player_movement(float&, float&, const int, float&, bool&, bool, bool&, bool&, bool&, bool&, Sound&, const float, const float, const int, int&, const int, bool&, float[][MAX_PIECES][5], int[]);
-void player_gravity(float&, float&, bool&, Sound&, const float, const float, const int, float, int, int, bool&, float[][MAX_PIECES][5], int[]);
+void player_kneel(float&, int&, const int, const int, bool&, bool, bool, float, int, int, int, bool, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS]);
+void player_movement(float&, float&, const int, float&, bool&, bool, bool&, bool&, bool&, bool&, Sound&, const float, const float, const int, int&, const int, int&, const int, bool&, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS]);
+void player_gravity(float&, float&, bool&, Sound&, const float, const float, const int, float, int, int, int, bool&, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS]);
 void update_player_whip(bool&, bool, bool&, int&, int&, const int, Sound&);
 void update_player_shoot(bool&, bool, bool, bool&, bool&, int&, int&, const int, int&, Sound&);
 void update_player_sprite(Sprite&, Texture&, Texture&, Texture&, Texture&, Texture&, Texture&, Texture&, Texture&, bool, bool, bool, bool, int, bool, int, bool, int, int, bool, float, int&, int&, int&, int&, const int, int&, int&, int&);
@@ -47,18 +49,18 @@ void update_magnum_bullets(float[], float[], float[], int[], bool[], const int, 
                            float[], float[], int[], bool[], int[], const int, int, int,
                            float[], float[], int[], bool[], int[], const int, int, int,
                            float[], float[], float[], int[], int[], int[], int[], bool[], int&, const int,
-                           float[][MAX_PIECES][5], int[], Sound&);
+                           float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int, Sound&);
 void display_magnum_bullets(RenderWindow&, float[], float[], int[], bool[], const int, int, float, float);
 
 void init_crawlers(bool[], int[], int[], const int, const int);
 void spawn_next_crawler(int&, int&, float, int, float[], float[], float[], float[], int[], bool[], bool[], int[], int[], const int, const int, const int, const int, const int, const int);
-void update_crawlers(float[], float[], float[], float[], int[], bool[], bool[], int[], const int, const int, const int, const float, const float, const float, const int, float[][MAX_PIECES][5], int[],
+void update_crawlers(float[], float[], float[], float[], int[], bool[], bool[], int[], const int, const int, const int, const float, const float, const float, const int, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int,
                      float[], float[], float[], int[], int[], bool[], int&, const int);
 void display_crawlers(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], int[], const int, const int, const int, const float);
 
 void init_blue_enemies(bool[], int[], const int, const int);
 void spawn_next_blue_enemy(int&, int&, float, int, float[], float[], float[], float[], int[], int[], bool[], bool[], int[], const int, const int, const int, const int, const int, const int);
-void update_blue_enemies(float[], float[], float[], float[], int[], int[], bool[], bool[], const int, const int, const int, const float, const float, const float, const int, float[][MAX_PIECES][5], int[]);
+void update_blue_enemies(float[], float[], float[], float[], int[], int[], bool[], bool[], const int, const int, const int, const float, const float, const float, const int, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int);
 void display_blue_enemies(RenderWindow&, Sprite&, Texture&, Texture&, float[], float[], int[], bool[], bool[], const int, const int, const int, const float);
 
 void init_flying_insects(bool[], int[], const int, const int);
@@ -68,18 +70,18 @@ void display_flying_insects(RenderWindow&, Sprite&, Texture&, float[], float[], 
 
 void init_coins(bool[], int[], int[], int[], int[], const int);
 void spawn_coin(float[], float[], float[], int[], int[], int[], int[], bool[], int&, const int, float, float, int);
-void update_coins(float[], float[], float[], int[], int[], int[], int[], bool[], const int, const float, const int, const float, float, float, int, int, Sound&, int&, float[][MAX_PIECES][5], int[]);
+void update_coins(float[], float[], float[], int[], int[], int[], int[], bool[], const int, const float, const int, const float, float, float, int, int, Sound&, int&, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int);
 void display_coins(RenderWindow&, Sprite&, Texture&, float[], float[], int[], int[], bool[], const int, const int, const int, const int, const float);
 
 void init_refills(bool[], int[], int[], const int);
 void spawn_refill(float[], float[], float[], int[], int[], bool[], int&, const int, float, float, int);
 void update_refills(float[], float[], float[], int[], int[], bool[], const int, const float, const int,
-                    float, float, int, int, int&, const int, int&, Sound&, float[][MAX_PIECES][5], int[]);
+                    float, float, int, int, int&, const int, int&, Sound&, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int);
 void display_refills(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], const int, int);
 
 void init_level_powerups(float[], float[], float[], int[], int[], int[], bool[], const int, const int);
 void update_level_powerups(float[], float[], float[], int[], int[], int[], bool[], const int, const float, const int,
-                           float, float, int, int, int&, int&, int&, bool, Sound&, float[][MAX_PIECES][5], int[]);
+                           float, float, int, int, int&, int&, int&, bool, Sound&, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int);
 void display_level_powerups(RenderWindow&, Sprite&, Texture&, float[], float[], int[], bool[], const int, int, float);
 
 // Bottom HUD (NES VICE style)
@@ -87,7 +89,8 @@ void number_to_text(int, int, char[]);
 void draw_hud_text(RenderWindow&, Font&, const char[], float, float, unsigned int);
 void draw_hud_rect(RenderWindow&, float, float, float, float, Color);
 void draw_hud_bar(RenderWindow&, float, float, int, int, Color, Color, float, float);
-void display_hud(RenderWindow&, Font&, bool, Sprite&, Texture&, Texture&, Texture&, Texture&, const int, const int, int, int, int, int, int, int, int, int, const int, float, float);
+void display_hud(RenderWindow&, Font&, bool, Sprite&, Texture&, Texture&, Texture&, Texture&, const int, const int, int, int, int, int, int, int, int, int, int, const int, float, float);
+void display_level_cleared(RenderWindow&, Font&, bool, int, int, float);
 
 void detonate_grenade(int g, float grenade_x[], float grenade_y[], float grenade_w, float grenade_h,
                       int grenade_screen[], bool grenade_exploding[], int grenade_blast_timer[],
@@ -112,37 +115,173 @@ int main() {
     // 6 = climbable ladder made from Data/lv_ladder.png
     // Format: { type, x_tiles, y_tiles, width_tiles, height_tiles }
     // Ground top is y=24*TILE (672px). The bottom HUD bar begins at y=784px.
-    int piece_count[4] = { 5, 6, 5, 6 };
-    float level_data[4][MAX_PIECES][5] = {
-        {   // SCREEN 1: 2 Block Layers Above Floor (y=18.2 & y=12.8), No Top-Right Blocks
-            { 1,  0.0f, 24.0f, 40.55f, 1.45f },
-            { 4,  2.5f, 18.2f,  6.5f,  1.45f },
-            { 4, 24.8f, 18.2f, 14.2f,  1.45f },
-            { 4,  5.6f, 12.8f,  7.0f,  1.45f },
-            { 6, 23.35f, 18.2f, 1.45f,  5.8f }
+    int piece_count[MAX_LEVELS][MAX_SCREENS] = {
+        { 5, 6, 5, 6 }, // Level 1
+        { 5, 6, 5, 6 }, // Level 2
+        { 5, 6, 5, 6 }, // Level 3 (Cavern)
+        { 5, 6, 5, 6 }, // Level 4
+        { 5, 6, 5, 6 }  // Level 5
+    };
+    float level_data[MAX_LEVELS][MAX_SCREENS][MAX_PIECES][5] = {
+        {   // ==================== LEVEL 1 ====================
+            {   // SCREEN 1: 2 Block Layers Above Floor (y=18.2 & y=12.8), No Top-Right Blocks
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.2f,  6.5f,  1.45f },
+                { 4, 24.8f, 18.2f, 14.2f,  1.45f },
+                { 4,  5.6f, 12.8f,  7.0f,  1.45f },
+                { 6, 23.35f, 18.2f, 1.45f,  5.8f }
+            },
+            {   // SCREEN 2: 2 Block Layers Above Floor (y=18.0 & y=12.4), No Top-Right Blocks
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.4f, 18.0f,  7.2f,  1.45f },
+                { 4, 24.5f, 18.0f, 14.5f,  1.45f },
+                { 4,  5.0f, 12.4f,  7.6f,  1.45f },
+                { 6,  3.55f, 12.4f, 1.45f, 11.6f },
+                { 6, 23.05f, 18.0f, 1.45f,  6.0f }
+            },
+            {   // SCREEN 3: 2 Block Layers Above Floor (y=18.4 & y=13.0), No Top-Right Blocks
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.4f, 18.4f,  6.2f,  1.45f },
+                { 4, 25.0f, 18.4f, 14.0f,  1.45f },
+                { 4,  6.4f, 13.0f,  6.8f,  1.45f },
+                { 6, 23.55f, 18.4f, 1.45f,  5.6f }
+            },
+            {   // SCREEN 4: 2 Block Layers Above Floor (y=18.0 & y=12.6), No Top-Right Blocks
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.0f,  6.8f,  1.45f },
+                { 4, 24.8f, 18.0f, 14.2f,  1.45f },
+                { 4,  5.5f, 12.6f,  7.5f,  1.45f },
+                { 6,  4.05f, 12.6f, 1.45f, 11.4f },
+                { 6, 23.35f, 18.0f, 1.45f,  6.0f }
+            }
         },
-        {   // SCREEN 2: 2 Block Layers Above Floor (y=18.0 & y=12.4), No Top-Right Blocks
-            { 1,  0.0f, 24.0f, 40.55f, 1.45f },
-            { 4,  2.4f, 18.0f,  7.2f,  1.45f },
-            { 4, 24.5f, 18.0f, 14.5f,  1.45f },
-            { 4,  5.0f, 12.4f,  7.6f,  1.45f },
-            { 6,  3.55f, 12.4f, 1.45f, 11.6f },
-            { 6, 23.05f, 18.0f, 1.45f,  6.0f }
+        {   // ==================== LEVEL 2 ====================
+            {   // SCREEN 1
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  3.0f, 18.0f,  7.5f,  1.45f },
+                { 4, 23.5f, 18.0f, 15.0f,  1.45f },
+                { 4,  6.5f, 12.5f,  8.0f,  1.45f },
+                { 6, 22.05f, 18.0f, 1.45f,  6.0f }
+            },
+            {   // SCREEN 2
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.2f, 18.0f,  7.2f,  1.45f },
+                { 4, 24.5f, 18.0f, 14.5f,  1.45f },
+                { 4,  5.0f, 12.4f,  7.6f,  1.45f },
+                { 6,  3.55f, 12.4f, 1.45f, 11.6f },
+                { 6, 23.05f, 18.0f, 1.45f,  6.0f }
+            },
+            {   // SCREEN 3
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  3.2f, 18.4f,  6.5f,  1.45f },
+                { 4, 25.0f, 18.4f, 14.0f,  1.45f },
+                { 4,  6.8f, 13.0f,  7.0f,  1.45f },
+                { 6, 23.55f, 18.4f, 1.45f,  5.6f }
+            },
+            {   // SCREEN 4
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.0f,  6.8f,  1.45f },
+                { 4, 24.8f, 18.0f, 14.2f,  1.45f },
+                { 4,  5.5f, 12.6f,  7.5f,  1.45f },
+                { 6,  4.05f, 12.6f, 1.45f, 11.4f },
+                { 6, 23.35f, 18.0f, 1.45f,  6.0f }
+            }
         },
-        {   // SCREEN 3: 2 Block Layers Above Floor (y=18.4 & y=13.0), No Top-Right Blocks
-            { 1,  0.0f, 24.0f, 40.55f, 1.45f },
-            { 4,  2.4f, 18.4f,  6.2f,  1.45f },
-            { 4, 25.0f, 18.4f, 14.0f,  1.45f },
-            { 4,  6.4f, 13.0f,  6.8f,  1.45f },
-            { 6, 23.55f, 18.4f, 1.45f,  5.6f }
+        {   // ==================== LEVEL 3 (CAVERN) ====================
+            {   // SCREEN 1
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.2f,  6.5f,  1.45f },
+                { 4, 24.8f, 18.2f, 14.2f,  1.45f },
+                { 4,  5.6f, 12.8f,  7.0f,  1.45f },
+                { 6, 23.35f, 18.2f, 1.45f,  5.8f }
+            },
+            {   // SCREEN 2
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.4f, 18.0f,  7.2f,  1.45f },
+                { 4, 24.5f, 18.0f, 14.5f,  1.45f },
+                { 4,  5.0f, 12.4f,  7.6f,  1.45f },
+                { 6,  3.55f, 12.4f, 1.45f, 11.6f },
+                { 6, 23.05f, 18.0f, 1.45f,  6.0f }
+            },
+            {   // SCREEN 3
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.4f, 18.4f,  6.2f,  1.45f },
+                { 4, 25.0f, 18.4f, 14.0f,  1.45f },
+                { 4,  6.4f, 13.0f,  6.8f,  1.45f },
+                { 6, 23.55f, 18.4f, 1.45f,  5.6f }
+            },
+            {   // SCREEN 4
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.0f,  6.8f,  1.45f },
+                { 4, 24.8f, 18.0f, 14.2f,  1.45f },
+                { 4,  5.5f, 12.6f,  7.5f,  1.45f },
+                { 6,  4.05f, 12.6f, 1.45f, 11.4f },
+                { 6, 23.35f, 18.0f, 1.45f,  6.0f }
+            }
         },
-        {   // SCREEN 4: 2 Block Layers Above Floor (y=18.0 & y=12.6), No Top-Right Blocks
-            { 1,  0.0f, 24.0f, 40.55f, 1.45f },
-            { 4,  2.5f, 18.0f,  6.8f,  1.45f },
-            { 4, 24.8f, 18.0f, 14.2f,  1.45f },
-            { 4,  5.5f, 12.6f,  7.5f,  1.45f },
-            { 6,  4.05f, 12.6f, 1.45f, 11.4f },
-            { 6, 23.35f, 18.0f, 1.45f,  6.0f }
+        {   // ==================== LEVEL 4 ====================
+            {   // SCREEN 1
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.2f,  6.5f,  1.45f },
+                { 4, 24.8f, 18.2f, 14.2f,  1.45f },
+                { 4,  5.6f, 12.8f,  7.0f,  1.45f },
+                { 6, 23.35f, 18.2f, 1.45f,  5.8f }
+            },
+            {   // SCREEN 2
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.4f, 18.0f,  7.2f,  1.45f },
+                { 4, 24.5f, 18.0f, 14.5f,  1.45f },
+                { 4,  5.0f, 12.4f,  7.6f,  1.45f },
+                { 6,  3.55f, 12.4f, 1.45f, 11.6f },
+                { 6, 23.05f, 18.0f, 1.45f,  6.0f }
+            },
+            {   // SCREEN 3
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.4f, 18.4f,  6.2f,  1.45f },
+                { 4, 25.0f, 18.4f, 14.0f,  1.45f },
+                { 4,  6.4f, 13.0f,  6.8f,  1.45f },
+                { 6, 23.55f, 18.4f, 1.45f,  5.6f }
+            },
+            {   // SCREEN 4
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.0f,  6.8f,  1.45f },
+                { 4, 24.8f, 18.0f, 14.2f,  1.45f },
+                { 4,  5.5f, 12.6f,  7.5f,  1.45f },
+                { 6,  4.05f, 12.6f, 1.45f, 11.4f },
+                { 6, 23.35f, 18.0f, 1.45f,  6.0f }
+            }
+        },
+        {   // ==================== LEVEL 5 ====================
+            {   // SCREEN 1
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.2f,  6.5f,  1.45f },
+                { 4, 24.8f, 18.2f, 14.2f,  1.45f },
+                { 4,  5.6f, 12.8f,  7.0f,  1.45f },
+                { 6, 23.35f, 18.2f, 1.45f,  5.8f }
+            },
+            {   // SCREEN 2
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.4f, 18.0f,  7.2f,  1.45f },
+                { 4, 24.5f, 18.0f, 14.5f,  1.45f },
+                { 4,  5.0f, 12.4f,  7.6f,  1.45f },
+                { 6,  3.55f, 12.4f, 1.45f, 11.6f },
+                { 6, 23.05f, 18.0f, 1.45f,  6.0f }
+            },
+            {   // SCREEN 3
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.4f, 18.4f,  6.2f,  1.45f },
+                { 4, 25.0f, 18.4f, 14.0f,  1.45f },
+                { 4,  6.4f, 13.0f,  6.8f,  1.45f },
+                { 6, 23.55f, 18.4f, 1.45f,  5.6f }
+            },
+            {   // SCREEN 4
+                { 1,  0.0f, 24.0f, 40.55f, 1.45f },
+                { 4,  2.5f, 18.0f,  6.8f,  1.45f },
+                { 4, 24.8f, 18.0f, 14.2f,  1.45f },
+                { 4,  5.5f, 12.6f,  7.5f,  1.45f },
+                { 6,  4.05f, 12.6f, 1.45f, 11.4f },
+                { 6, 23.35f, 18.0f, 1.45f,  6.0f }
+            }
         }
     };
 
@@ -166,16 +305,23 @@ int main() {
     }
     dark_rec_sprite.setPosition(0.0f, hud_top);
 
-    Texture bg_texture;
+    Texture bg_texture, bg_level3_texture;
     bg_texture.loadFromFile("Data/bg.png");
-    Sprite bg_sprite(bg_texture);
-    const unsigned int bg_width = bg_texture.getSize().x;
-    const unsigned int bg_height = bg_texture.getSize().y;
-    const float bg_scale = max((float)screen_x / (float)bg_width,
-                               playfield_bottom / (float)bg_height);
-    bg_sprite.setScale(bg_scale, bg_scale);
-    bg_sprite.setPosition(((float)screen_x - bg_width * bg_scale) * 0.5f,
-                          (playfield_bottom - bg_height * bg_scale) * 0.5f);
+    bg_level3_texture.loadFromFile("Data/level_3_bg.png");
+    Sprite bg_sprite;
+    auto apply_level_background = [&](int level) {
+        Texture& active_tex = (level == 3) ? bg_level3_texture : bg_texture;
+        bg_sprite.setTexture(active_tex, true);
+        const unsigned int w = active_tex.getSize().x;
+        const unsigned int h = active_tex.getSize().y;
+        if (w > 0 && h > 0) {
+            const float scale = max((float)screen_x / (float)w,
+                                    playfield_bottom / (float)h);
+            bg_sprite.setScale(scale, scale);
+            bg_sprite.setPosition(((float)screen_x - w * scale) * 0.5f,
+                                  (playfield_bottom - h * scale) * 0.5f);
+        }
+    };
 
     Texture block_texture;
     Texture ladder_texture;
@@ -187,7 +333,7 @@ int main() {
     Sprite level_sprite;
 
     Music level_music;
-    level_music.openFromFile("Data/mus.ogg");
+    level_music.openFromFile("Data/mus.wav");
     level_music.setVolume(20);
     level_music.setLoop(true);
     level_music.play();
@@ -219,8 +365,11 @@ int main() {
     const int kneel_height = 68;
     const int player_width = 48;
     int player_height = stand_height;
+    int current_level = 1;
+    const int max_levels = MAX_LEVELS;
     int current_screen = 1;
-    const int max_screens = 4;
+    const int max_screens = MAX_SCREENS;
+    apply_level_background(current_level);
     bool is_on_ladder = false;
 
     // Health & Power-up state (Pages 11-12)
@@ -229,6 +378,8 @@ int main() {
     int player_invuln_timer = 0;
     int screen_transition_timer = 0; // brief visual cue when moving between level screens
     const int screen_transition_duration = 12;
+    int level_cleared_timer = 0;
+    const int level_cleared_duration = 180; // 3 seconds at 60 FPS
     int damage_reduction_timer = 0; // Chicken: 75% incoming damage reduction for 4s (240 frames)
     int time_dilation_timer = 0;    // Clock: enemies & bullets move at 50% speed for 7s (420 frames)
     int magnum_boost_timer = 0;     // Refill: temporary 2x damage boost for .44 Magnum
@@ -492,6 +643,7 @@ int main() {
 
     Event event;
     while (window.isOpen()) {
+        int prev_level = current_level;
         int prev_screen = current_screen;
         while (window.pollEvent(event)) {
             if (event.type == Event::Closed) {
@@ -513,21 +665,47 @@ int main() {
         const float time_scale = (time_dilation_timer > 0) ? 0.5f : 1.0f;
         const int current_magnum_damage = (magnum_boost_timer > 0) ? (magnum_base_damage * 2) : magnum_base_damage;
 
-        player_kneel(player_y, player_height, stand_height, kneel_height, is_kneeling, on_ground, is_grenade_throwing, player_x, player_width, current_screen, is_on_ladder, level_data, piece_count);
+        player_kneel(player_y, player_height, stand_height, kneel_height, is_kneeling, on_ground, is_grenade_throwing, player_x, player_width, current_level, current_screen, is_on_ladder, level_data, piece_count);
         if (!is_grenade_throwing) {
-            player_movement(player_x, player_y, player_height, velocity_y, on_ground, is_kneeling, facing_right, is_moving, was_against_wall, jump_key_released, hit_sound, walk_speed, jump_velocity, player_width, current_screen, max_screens, is_on_ladder, level_data, piece_count);
+            player_movement(player_x, player_y, player_height, velocity_y, on_ground, is_kneeling, facing_right, is_moving, was_against_wall, jump_key_released, hit_sound, walk_speed, jump_velocity, player_width, current_screen, max_screens, current_level, max_levels, is_on_ladder, level_data, piece_count);
         } else {
             facing_right = grenade_throw_facing_right;
             is_moving = false;
         }
 
-        if (current_screen != prev_screen) {
+        if (current_level != prev_level) {
+            apply_level_background(current_level);
+            window.setTitle("VICE: Project Doom - Stage 2-" + to_string(current_level));
+            level_cleared_timer = level_cleared_duration;
+            screen_transition_timer = screen_transition_duration;
+            is_on_ladder = false;
+
+            magnum_ammo = max_magnum_ammo;
+            grenades_left = max_grenades;
+            elapsed_frames = 0;
+
+            init_bullets(bullet_active, max_bullets);
+            init_crawlers(crawler_alive, crawler_hp, crawler_death_timer, max_crawlers, crawler_max_hp);
+            crawler_spawned_count = 0;
+            crawler_spawn_timer = 0;
+
+            init_blue_enemies(blue_alive, blue_hp, max_blue_enemies, blue_max_hp);
+            blue_spawned_count = 0;
+            blue_spawn_timer = 35;
+
+            init_flying_insects(insect_alive, insect_hp, max_insects, insect_max_hp);
+            insect_spawned_count = 0;
+            insect_spawn_timer = 35;
+
+            init_level_powerups(clock_x, clock_y, clock_vy, clock_screen, clock_spawn_delay, clock_life_timer, clock_active, max_clocks, max_screens);
+            init_level_powerups(chicken_x, chicken_y, chicken_vy, chicken_screen, chicken_spawn_delay, chicken_life_timer, chicken_active, max_chickens, max_screens);
+        } else if (current_screen != prev_screen) {
             screen_transition_timer = screen_transition_duration;
             is_on_ladder = false;
             init_bullets(bullet_active, max_bullets);
         }
 
-        player_gravity(player_y, velocity_y, on_ground, hit_sound, gravity, terminal_velocity, player_height, player_x, player_width, current_screen, is_on_ladder, level_data, piece_count);
+        player_gravity(player_y, velocity_y, on_ground, hit_sound, gravity, terminal_velocity, player_height, player_x, player_width, current_level, current_screen, is_on_ladder, level_data, piece_count);
 
         update_player_whip(is_whipping, is_shooting, was_q_pressed, whip_frame, whip_timer, whip_delay, whip_sound);
         update_whip_hitbox(is_whipping, is_kneeling, on_ground, facing_right, whip_frame, player_x, player_y, player_width, player_height, whip_hitbox_active, whip_box_x, whip_box_y, whip_box_w, whip_box_h, is_on_ladder);
@@ -602,7 +780,7 @@ int main() {
                               blue_x, blue_y, blue_screen, blue_alive, blue_hp, max_blue_enemies, blue_width, blue_height,
                               insect_x, insect_y, insect_screen, insect_alive, insect_hp, max_insects, insect_width, insect_height,
                               coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, coin_next_slot, max_coins,
-                              level_data, piece_count, hit_sound);
+                              level_data, piece_count, current_level, hit_sound);
 
         // Spawn exact level counts sequentially in order, always ahead (to the right) of Quinn:
         // 1) 4 spiked crawlers -> 2) 5 blue jumping enemies -> 3) 6 flying insects
@@ -616,9 +794,9 @@ int main() {
             }
         }
 
-        update_crawlers(crawler_x, crawler_y, crawler_vx, crawler_vy, crawler_screen, crawler_alive, crawler_on_ground, crawler_death_timer, max_crawlers, crawler_width, crawler_height, gravity, terminal_velocity, time_scale, max_screens, level_data, piece_count,
+        update_crawlers(crawler_x, crawler_y, crawler_vx, crawler_vy, crawler_screen, crawler_alive, crawler_on_ground, crawler_death_timer, max_crawlers, crawler_width, crawler_height, gravity, terminal_velocity, time_scale, max_screens, level_data, piece_count, current_level,
                         refill_x, refill_y, refill_vy, refill_screen, refill_pickup_delay, refill_active, refill_next_slot, max_refills);
-        update_blue_enemies(blue_x, blue_y, blue_vx, blue_vy, blue_jump_timer, blue_screen, blue_alive, blue_on_ground, max_blue_enemies, blue_width, blue_height, gravity, terminal_velocity, time_scale, max_screens, level_data, piece_count);
+        update_blue_enemies(blue_x, blue_y, blue_vx, blue_vy, blue_jump_timer, blue_screen, blue_alive, blue_on_ground, max_blue_enemies, blue_width, blue_height, gravity, terminal_velocity, time_scale, max_screens, level_data, piece_count, current_level);
         update_flying_insects(insect_x, insect_y, insect_base_y, insect_vx, insect_wave_angle, insect_screen, insect_alive, max_insects, insect_width, insect_height, time_scale, max_screens, ground_y);
 
         // Enemy contact damage check (respects Chicken's 75% incoming damage reduction)
@@ -659,7 +837,7 @@ int main() {
                     if (player_lives > 0) player_lives--;
                     player_hp = base_max_hp;
                     player_x = respawn_x;
-                    float safe_floor = find_floor(level_data, piece_count, current_screen, respawn_x, respawn_x + player_width, 0.0f, playfield_bottom);
+                    float safe_floor = find_floor(level_data, piece_count, current_level, current_screen, respawn_x, respawn_x + player_width, 0.0f, playfield_bottom);
                     if (safe_floor < 0.0f) safe_floor = (float)ground_y;
                     player_y = safe_floor - player_height;
                     velocity_y = 0.0f;
@@ -723,7 +901,7 @@ int main() {
                 float old_bottom = grenade_y[g] + grenade_h;
                 float next_x = grenade_x[g] + grenade_vx[g];
 
-                if (check_solid_collision(level_data, piece_count, grenade_screen[g],
+                if (check_solid_collision(level_data, piece_count, current_level, grenade_screen[g],
                                           next_x, next_x + grenade_w, grenade_y[g], grenade_y[g] + grenade_h)) {
                     grenade_vx[g] = -grenade_vx[g] * 0.35f;
                 } else {
@@ -739,7 +917,7 @@ int main() {
 
                 // Check landing on floor or raised platform
                 if (grenade_vy[g] >= 0.0f) {
-                    float floor_y = find_floor(level_data, piece_count, grenade_screen[g],
+                    float floor_y = find_floor(level_data, piece_count, current_level, grenade_screen[g],
                                                grenade_x[g], grenade_x[g] + grenade_w,
                                                old_bottom, grenade_y[g] + grenade_h);
                     if (floor_y >= 0.0f) {
@@ -772,14 +950,14 @@ int main() {
         }
 
         update_refills(refill_x, refill_y, refill_vy, refill_screen, refill_pickup_delay, refill_active, max_refills, gravity * 0.55f, current_screen,
-                       player_x, player_y, player_width, player_height, magnum_ammo, max_magnum_ammo, magnum_boost_timer, coin_sound, level_data, piece_count);
-        update_coins(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, max_coins, gravity * 0.55f, current_screen, coin_radius, player_x, player_y, player_width, player_height, coin_sound, coins_collected, level_data, piece_count);
+                       player_x, player_y, player_width, player_height, magnum_ammo, max_magnum_ammo, magnum_boost_timer, coin_sound, level_data, piece_count, current_level);
+        update_coins(coin_x, coin_y, coin_vy, coin_screen, coin_frame, coin_anim_timer, coin_pickup_delay, coin_active, max_coins, gravity * 0.55f, current_screen, coin_radius, player_x, player_y, player_width, player_height, coin_sound, coins_collected, level_data, piece_count, current_level);
 
         // Update the 2 random Clocks (Time Dilation) and 2 random Chickens (Health Regen) using identical logic
         update_level_powerups(clock_x, clock_y, clock_vy, clock_screen, clock_spawn_delay, clock_life_timer, clock_active, max_clocks, gravity * 0.55f, current_screen,
-                              player_x, player_y, player_width, player_height, time_dilation_timer, player_hp, damage_reduction_timer, true, coin_sound, level_data, piece_count);
+                              player_x, player_y, player_width, player_height, time_dilation_timer, player_hp, damage_reduction_timer, true, coin_sound, level_data, piece_count, current_level);
         update_level_powerups(chicken_x, chicken_y, chicken_vy, chicken_screen, chicken_spawn_delay, chicken_life_timer, chicken_active, max_chickens, gravity * 0.55f, current_screen,
-                              player_x, player_y, player_width, player_height, time_dilation_timer, player_hp, damage_reduction_timer, false, coin_sound, level_data, piece_count);
+                              player_x, player_y, player_width, player_height, time_dilation_timer, player_hp, damage_reduction_timer, false, coin_sound, level_data, piece_count, current_level);
 
         update_player_sprite(player_sprite, run_texture, stand_whip_texture, run_whip_texture, crouch_whip_texture, stand_shoot_texture,
                              ladder_climb_texture, ladder_whip_texture, crouch_throw_texture,
@@ -806,8 +984,15 @@ int main() {
         else
             player_sprite.setColor(Color::White);
 
+        if (level_cleared_timer > 0) {
+            level_cleared_timer--;
+            if (level_cleared_timer == 0) {
+                level_time_frames = level_time_seconds * 60;
+            }
+        }
+
         // ---- Bottom HUD bookkeeping: timer, score (+ points when an enemy's HP reaches 0), highlighted weapon ----
-        if (level_time_frames > 0) level_time_frames--;
+        if (level_time_frames > 0 && level_cleared_timer <= 0) level_time_frames--;
 
         for (int c = 0; c < max_crawlers; ++c) {
             if (prev_crawler_hp[c] > 0 && crawler_hp[c] <= 0) score += score_per_crawler;
@@ -832,7 +1017,7 @@ int main() {
 
         window.clear();
         display_background(window, bg_sprite, dark_rec_sprite);
-        draw_level(window, level_sprite, block_texture, ladder_texture, level_data, piece_count, current_screen);
+        draw_level(window, level_sprite, block_texture, ladder_texture, level_data, piece_count, current_level, current_screen);
         // Display enemies in sequential order:
         // 1) Spiked crawlers -> 2) Blue jumping enemies -> 3) Flying insects
 
@@ -898,12 +1083,16 @@ int main() {
             screen_flash.setFillColor(Color(0, 0, 0, (unsigned char)flash_alpha));
             window.draw(screen_flash);
         }
+        if (level_cleared_timer > 0) {
+            display_level_cleared(window, hud_font, hud_font_loaded, score, (level_time_frames + 59) / 60, playfield_bottom);
+        }
+
         // Bottom HUD: black rectangle, then SCORE/STAGE, ammo, TIME, lives, coins, weapon boxes, health bar
         window.draw(dark_rec_sprite);
         display_hud(window, hud_font, hud_font_loaded, hud_sprite,
                     hud_weapon_texture, hud_bullet_texture, grenade_texture, coin_texture,
                     coin_frame_w, coin_frame_h,
-                    score, (level_time_frames + 59) / 60, player_lives, coins_collected,
+                    current_level, score, (level_time_frames + 59) / 60, player_lives, coins_collected,
                     magnum_ammo, grenades_left, selected_weapon, player_hp, base_max_hp,
                     -1.0f, hud_top);
 
@@ -987,21 +1176,22 @@ void display_background(RenderWindow& window, Sprite& bg_sprite, Sprite& dark_re
 void draw_level(RenderWindow& window, Sprite& sprite,
                 Texture& block_texture,
                 Texture& ladder_texture,
-                float level_data[][MAX_PIECES][5], int piece_count[], int current_screen) {
+                float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level, int current_screen) {
+    const int l = current_level - 1;
     const int s = current_screen - 1;
     // Draw order: floor/platform blocks first, then the ladder.
     const int draw_order[3] = { 1, 4, 6 };
 
     for (int order = 0; order < 3; ++order) {
         const int wanted = draw_order[order];
-        for (int i = 0; i < piece_count[s]; ++i) {
-            const int type = (int)level_data[s][i][0];
+        for (int i = 0; i < piece_count[l][s]; ++i) {
+            const int type = (int)level_data[l][s][i][0];
             if (type != wanted) continue;
 
-            const float x = level_data[s][i][1] * TILE;
-            const float y = level_data[s][i][2] * TILE;
-            const float w = level_data[s][i][3] * TILE;
-            const float h = level_data[s][i][4] * TILE;
+            const float x = level_data[l][s][i][1] * TILE;
+            const float y = level_data[l][s][i][2] * TILE;
+            const float w = level_data[l][s][i][3] * TILE;
+            const float h = level_data[l][s][i][4] * TILE;
 
             if (type == 1 || type == 4) {
                 const unsigned int block_tex_width = block_texture.getSize().x;
@@ -1046,18 +1236,19 @@ void draw_level(RenderWindow& window, Sprite& sprite,
 }
 
 // Solid collision against the block1 floor/platform pieces (1/4)
-bool check_solid_collision(float level_data[][MAX_PIECES][5], int piece_count[], int screen, float left, float right, float top, float bottom) {
+bool check_solid_collision(float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int level, int screen, float left, float right, float top, float bottom) {
+    int l = level - 1;
     int s = screen - 1;
-    for (int i = 0; i < piece_count[s]; i++) {
-        int type = (int)level_data[s][i][0];
+    for (int i = 0; i < piece_count[l][s]; i++) {
+        int type = (int)level_data[l][s][i][0];
         if (type != 1 && type != 4) {
             continue;
         }
 
-        float ox0 = level_data[s][i][1] * TILE;
-        float oy0 = level_data[s][i][2] * TILE;
-        float ox1 = ox0 + level_data[s][i][3] * TILE;
-        float oy1 = oy0 + level_data[s][i][4] * TILE;
+        float ox0 = level_data[l][s][i][1] * TILE;
+        float oy0 = level_data[l][s][i][2] * TILE;
+        float ox1 = ox0 + level_data[l][s][i][3] * TILE;
+        float oy1 = oy0 + level_data[l][s][i][4] * TILE;
 
         if (bottom <= oy0 + 4.0f) {
             continue;
@@ -1070,19 +1261,20 @@ bool check_solid_collision(float level_data[][MAX_PIECES][5], int piece_count[],
     return false;
 }
 
-float find_floor(float level_data[][MAX_PIECES][5], int piece_count[], int screen, float left, float right, float old_bottom, float new_bottom) {
+float find_floor(float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int level, int screen, float left, float right, float old_bottom, float new_bottom) {
+    int l = level - 1;
     int s = screen - 1;
     float best = -1.0f;
 
-    for (int i = 0; i < piece_count[s]; i++) {
-        int type = (int)level_data[s][i][0];
+    for (int i = 0; i < piece_count[l][s]; i++) {
+        int type = (int)level_data[l][s][i][0];
         if (type != 1 && type != 4) {
             continue;
         }
 
-        float x0 = level_data[s][i][1] * TILE;
-        float x1 = x0 + level_data[s][i][3] * TILE;
-        float top = level_data[s][i][2] * TILE;
+        float x0 = level_data[l][s][i][1] * TILE;
+        float x1 = x0 + level_data[l][s][i][3] * TILE;
+        float top = level_data[l][s][i][2] * TILE;
 
         bool over_it = (right > x0 + 2.0f && left < x1 - 2.0f);
         if (over_it && old_bottom <= top + 20.0f && new_bottom >= top) {
@@ -1094,19 +1286,20 @@ float find_floor(float level_data[][MAX_PIECES][5], int piece_count[], int scree
     return best;
 }
 
-float find_ceiling(float level_data[][MAX_PIECES][5], int piece_count[], int screen, float left, float right, float old_top, float new_top) {
+float find_ceiling(float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int level, int screen, float left, float right, float old_top, float new_top) {
+    int l = level - 1;
     int s = screen - 1;
     float best = -1.0f;
 
-    for (int i = 0; i < piece_count[s]; i++) {
-        int type = (int)level_data[s][i][0];
+    for (int i = 0; i < piece_count[l][s]; i++) {
+        int type = (int)level_data[l][s][i][0];
         if (type != 1 && type != 4) {
             continue;
         }
 
-        float x0 = level_data[s][i][1] * TILE;
-        float x1 = x0 + level_data[s][i][3] * TILE;
-        float bottom = (level_data[s][i][2] + level_data[s][i][4]) * TILE;
+        float x0 = level_data[l][s][i][1] * TILE;
+        float x1 = x0 + level_data[l][s][i][3] * TILE;
+        float bottom = (level_data[l][s][i][2] + level_data[l][s][i][4]) * TILE;
 
         bool under_it = (right > x0 + 4.0f && left < x1 - 4.0f);
         if (under_it && old_top >= bottom - 12.0f && new_top <= bottom) {
@@ -1118,19 +1311,20 @@ float find_ceiling(float level_data[][MAX_PIECES][5], int piece_count[], int scr
     return best;
 }
 
-bool find_ladder(float level_data[][MAX_PIECES][5], int piece_count[], int screen, float x, float& top_y, float& bottom_y, float& middle_x) {
+bool find_ladder(float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int level, int screen, float x, float& top_y, float& bottom_y, float& middle_x) {
+    int l = level - 1;
     int s = screen - 1;
 
-    for (int i = 0; i < piece_count[s]; i++) {
-        if ((int)level_data[s][i][0] != 6) {
+    for (int i = 0; i < piece_count[l][s]; i++) {
+        if ((int)level_data[l][s][i][0] != 6) {
             continue;
         }
 
-        float x0 = level_data[s][i][1] * TILE;
-        float x1 = x0 + level_data[s][i][3] * TILE;
+        float x0 = level_data[l][s][i][1] * TILE;
+        float x1 = x0 + level_data[l][s][i][3] * TILE;
         if (x >= x0 - 8.0f && x <= x1 + 8.0f) {
-            top_y = level_data[s][i][2] * TILE;
-            bottom_y = top_y + level_data[s][i][4] * TILE;
+            top_y = level_data[l][s][i][2] * TILE;
+            bottom_y = top_y + level_data[l][s][i][4] * TILE;
             middle_x = (x0 + x1) / 2.0f;
             return true;
         }
@@ -1170,11 +1364,11 @@ void play_hit_sound(Sound& hit_sound) {
     hit_sound.play();
 }
 
-void player_kneel(float& player_y, int& player_height, const int stand_height, const int kneel_height, bool& is_kneeling, bool on_ground, bool is_grenade_throwing, float player_x, int player_width, int current_screen, bool is_on_ladder, float level_data[][MAX_PIECES][5], int piece_count[]) {
+void player_kneel(float& player_y, int& player_height, const int stand_height, const int kneel_height, bool& is_kneeling, bool on_ground, bool is_grenade_throwing, float player_x, int player_width, int current_level, int current_screen, bool is_on_ladder, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS]) {
     bool kneel_pressed = Keyboard::isKeyPressed(Keyboard::Down) || is_grenade_throwing;
 
     float ladder_top = 0.0f, ladder_bottom = 0.0f, ladder_middle = 0.0f;
-    if (!is_grenade_throwing && find_ladder(level_data, piece_count, current_screen, player_x + player_width / 2.0f, ladder_top, ladder_bottom, ladder_middle)) {
+    if (!is_grenade_throwing && find_ladder(level_data, piece_count, current_level, current_screen, player_x + player_width / 2.0f, ladder_top, ladder_bottom, ladder_middle)) {
         float feet_y = player_y + player_height;
         if (feet_y >= ladder_top - 8.0f && feet_y <= ladder_bottom + 8.0f) {
             kneel_pressed = false;
@@ -1190,7 +1384,7 @@ void player_kneel(float& player_y, int& player_height, const int stand_height, c
         player_height = kneel_height;
     } else if (!kneel_pressed && is_kneeling) {
         float standing_y = player_y - (stand_height - kneel_height);
-        if (standing_y >= 0.0f && !check_solid_collision(level_data, piece_count, current_screen, player_x, player_x + player_width, standing_y, player_y + player_height)) {
+        if (standing_y >= 0.0f && !check_solid_collision(level_data, piece_count, current_level, current_screen, player_x, player_x + player_width, standing_y, player_y + player_height)) {
             player_y = standing_y;
             player_height = stand_height;
             is_kneeling = false;
@@ -1198,7 +1392,7 @@ void player_kneel(float& player_y, int& player_height, const int stand_height, c
     }
 }
 
-void player_movement(float& player_x, float& player_y, const int player_height, float& velocity_y, bool& on_ground, bool is_kneeling, bool& facing_right, bool& is_moving, bool& was_against_wall, bool& jump_key_released, Sound& hit_sound, const float walk_speed, const float jump_velocity, const int player_width, int& current_screen, const int max_screens, bool& is_on_ladder, float level_data[][MAX_PIECES][5], int piece_count[]) {
+void player_movement(float& player_x, float& player_y, const int player_height, float& velocity_y, bool& on_ground, bool is_kneeling, bool& facing_right, bool& is_moving, bool& was_against_wall, bool& jump_key_released, Sound& hit_sound, const float walk_speed, const float jump_velocity, const int player_width, int& current_screen, const int max_screens, int& current_level, const int max_levels, bool& is_on_ladder, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS]) {
     float current_speed = is_kneeling ? walk_speed * 0.65f : walk_speed;
     float move_x = 0.0f;
 
@@ -1215,7 +1409,7 @@ void player_movement(float& player_x, float& player_y, const int player_height, 
     bool down_pressed = Keyboard::isKeyPressed(Keyboard::Down);
 
     float ladder_top = 0.0f, ladder_bottom = 0.0f, ladder_middle = 0.0f;
-    bool near_ladder = find_ladder(level_data, piece_count, current_screen, player_x + player_width / 2.0f, ladder_top, ladder_bottom, ladder_middle);
+    bool near_ladder = find_ladder(level_data, piece_count, current_level, current_screen, player_x + player_width / 2.0f, ladder_top, ladder_bottom, ladder_middle);
     float feet_y = player_y + player_height;
 
     if (!near_ladder || feet_y < ladder_top - 12.0f || feet_y > ladder_bottom + 12.0f) {
@@ -1280,7 +1474,7 @@ void player_movement(float& player_x, float& player_y, const int player_height, 
         while (remaining > 0.0f) {
             float delta = (remaining > 1.0f) ? step : step * remaining;
             float candidate_x = player_x + delta;
-            if (!check_solid_collision(level_data, piece_count, current_screen, candidate_x, candidate_x + player_width, player_y, player_y + player_height)) {
+            if (!check_solid_collision(level_data, piece_count, current_level, current_screen, candidate_x, candidate_x + player_width, player_y, player_y + player_height)) {
                 player_x = candidate_x;
                 remaining -= fabs(delta);
             } else {
@@ -1302,9 +1496,14 @@ void player_movement(float& player_x, float& player_y, const int player_height, 
         if (current_screen < max_screens) {
             current_screen++;
             player_x = 20.0f;
+        } else if (current_level < max_levels) {
+            current_level++;
+            current_screen = 1;
+            player_x = 20.0f;
         } else {
-            player_x = (float)(screen_x - player_width);
-            hit_edge = true;
+            current_level = 1;
+            current_screen = 1;
+            player_x = 20.0f;
         }
     }
 
@@ -1324,7 +1523,7 @@ void player_movement(float& player_x, float& player_y, const int player_height, 
     }
 }
 
-void player_gravity(float& player_y, float& velocity_y, bool& on_ground, Sound& hit_sound, const float gravity, const float terminal_velocity, const int player_height, float player_x, int player_width, int current_screen, bool& is_on_ladder, float level_data[][MAX_PIECES][5], int piece_count[]) {
+void player_gravity(float& player_y, float& velocity_y, bool& on_ground, Sound& hit_sound, const float gravity, const float terminal_velocity, const int player_height, float player_x, int player_width, int current_level, int current_screen, bool& is_on_ladder, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS]) {
     if (is_on_ladder) {
         player_y += velocity_y;
         return;
@@ -1334,7 +1533,7 @@ void player_gravity(float& player_y, float& velocity_y, bool& on_ground, Sound& 
     float next_y = player_y + velocity_y;
 
     if (velocity_y < 0.0f) {
-        float ceiling_bottom = find_ceiling(level_data, piece_count, current_screen, player_x, player_x + player_width, player_y, next_y);
+        float ceiling_bottom = find_ceiling(level_data, piece_count, current_level, current_screen, player_x, player_x + player_width, player_y, next_y);
         if (ceiling_bottom >= 0.0f) {
             player_y = ceiling_bottom;
             velocity_y = 0.0f;
@@ -1344,7 +1543,7 @@ void player_gravity(float& player_y, float& velocity_y, bool& on_ground, Sound& 
             velocity_y += gravity;
         }
     } else {
-        float landing_top = find_floor(level_data, piece_count, current_screen, player_x, player_x + player_width, player_y + player_height, next_y + player_height);
+        float landing_top = find_floor(level_data, piece_count, current_level, current_screen, player_x, player_x + player_width, player_y + player_height, next_y + player_height);
         if (landing_top >= 0.0f) {
             on_ground = true;
             player_y = landing_top - player_height;
@@ -1657,14 +1856,14 @@ void update_magnum_bullets(float bullet_x[], float bullet_y[], float bullet_vx[]
                            float blue_x[], float blue_y[], int blue_screen[], bool blue_alive[], int blue_hp[], const int max_blue, int blue_w, int blue_h,
                            float insect_x[], float insect_y[], int insect_screen[], bool insect_alive[], int insect_hp[], const int max_insects, int insect_w, int insect_h,
                            float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], int& coin_next_slot, const int max_coins,
-                           float level_data[][MAX_PIECES][5], int piece_count[], Sound& hit_sound) {
+                           float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level, Sound& hit_sound) {
     for (int i = 0; i < max_bullets; i++) {
         if (!bullet_active[i]) continue;
 
         bullet_x[i] += bullet_vx[i] * time_scale;
 
         if (bullet_x[i] < 0.0f || bullet_x[i] > screen_x ||
-            check_solid_collision(level_data, piece_count, bullet_screen[i],
+            check_solid_collision(level_data, piece_count, current_level, bullet_screen[i],
                                   bullet_x[i], bullet_x[i] + bullet_w,
                                   bullet_y[i], bullet_y[i] + bullet_h)) {
             bullet_active[i] = false;
@@ -1767,7 +1966,7 @@ void spawn_next_crawler(int& spawned_count, int& spawn_timer, float player_x, in
     spawn_timer = 200;
 }
 
-void update_crawlers(float crawler_x[], float crawler_y[], float crawler_vx[], float crawler_vy[], int crawler_screen[], bool crawler_alive[], bool crawler_on_ground[], int crawler_death_timer[], const int max_crawlers, const int crawler_width, const int crawler_height, const float gravity, const float terminal_velocity, const float time_scale, const int max_screens, float level_data[][MAX_PIECES][5], int piece_count[],
+void update_crawlers(float crawler_x[], float crawler_y[], float crawler_vx[], float crawler_vy[], int crawler_screen[], bool crawler_alive[], bool crawler_on_ground[], int crawler_death_timer[], const int max_crawlers, const int crawler_width, const int crawler_height, const float gravity, const float terminal_velocity, const float time_scale, const int max_screens, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level,
                      float refill_x[], float refill_y[], float refill_vy[], int refill_screen[], int refill_pickup_delay[], bool refill_active[], int& refill_next_slot, const int max_refills) {
     for (int i = 0; i < max_crawlers; i++) {
         if (!crawler_alive[i]) continue;
@@ -1790,7 +1989,7 @@ void update_crawlers(float crawler_x[], float crawler_y[], float crawler_vx[], f
             crawler_vy[i] += gravity * time_scale;
             if (crawler_vy[i] > terminal_velocity) crawler_vy[i] = terminal_velocity;
 
-            float floor_y = find_floor(level_data, piece_count, crawler_screen[i], crawler_x[i], crawler_x[i] + crawler_width, old_bottom, crawler_y[i] + crawler_height);
+            float floor_y = find_floor(level_data, piece_count, current_level, crawler_screen[i], crawler_x[i], crawler_x[i] + crawler_width, old_bottom, crawler_y[i] + crawler_height);
             if (floor_y >= 0.0f) {
                 crawler_y[i] = floor_y - crawler_height;
                 crawler_vy[i] = 0.0f;
@@ -1804,7 +2003,7 @@ void update_crawlers(float crawler_x[], float crawler_y[], float crawler_vx[], f
             float feet_y = crawler_y[i] + crawler_height;
 
             // Never reverse at block edges; drop down if walking off a raised platform
-            float floor_below = find_floor(level_data, piece_count, crawler_screen[i], crawler_x[i], crawler_x[i] + crawler_width, feet_y - 2.0f, feet_y + 4.0f);
+            float floor_below = find_floor(level_data, piece_count, current_level, crawler_screen[i], crawler_x[i], crawler_x[i] + crawler_width, feet_y - 2.0f, feet_y + 4.0f);
             if (floor_below < 0.0f) {
                 crawler_on_ground[i] = false;
             }
@@ -1867,7 +2066,7 @@ void spawn_next_blue_enemy(int& spawned_count, int& spawn_timer, float player_x,
     spawn_timer = 200;
 }
 
-void update_blue_enemies(float blue_x[], float blue_y[], float blue_vx[], float blue_vy[], int blue_jump_timer[], int blue_screen[], bool blue_alive[], bool blue_on_ground[], const int max_blue_enemies, const int blue_width, const int blue_height, const float gravity, const float terminal_velocity, const float time_scale, const int max_screens, float level_data[][MAX_PIECES][5], int piece_count[]) {
+void update_blue_enemies(float blue_x[], float blue_y[], float blue_vx[], float blue_vy[], int blue_jump_timer[], int blue_screen[], bool blue_alive[], bool blue_on_ground[], const int max_blue_enemies, const int blue_width, const int blue_height, const float gravity, const float terminal_velocity, const float time_scale, const int max_screens, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level) {
     for (int i = 0; i < max_blue_enemies; i++) {
         if (!blue_alive[i]) continue;
 
@@ -1907,7 +2106,7 @@ void update_blue_enemies(float blue_x[], float blue_y[], float blue_vx[], float 
 
             float floor_y = -1.0f;
             if (blue_vy[i] >= 0.0f) {
-                floor_y = find_floor(level_data, piece_count, blue_screen[i], blue_x[i], blue_x[i] + blue_width, old_bottom, blue_y[i] + blue_height);
+                floor_y = find_floor(level_data, piece_count, current_level, blue_screen[i], blue_x[i], blue_x[i] + blue_width, old_bottom, blue_y[i] + blue_height);
             }
             if (floor_y >= 0.0f) {
                 blue_y[i] = floor_y - blue_height;
@@ -2032,7 +2231,7 @@ void spawn_refill(float x[], float y[], float vy[], int screen[], int pickup_del
 }
 
 void update_refills(float x[], float y[], float vy[], int screen[], int pickup_delay[], bool active[], const int max_items, const float g, const int current_screen,
-                    float px, float py, int pw, int ph, int& magnum_ammo, const int max_magnum_ammo, int& magnum_boost_timer, Sound& pickup_sound, float level_data[][MAX_PIECES][5], int piece_count[]) {
+                    float px, float py, int pw, int ph, int& magnum_ammo, const int max_magnum_ammo, int& magnum_boost_timer, Sound& pickup_sound, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level) {
     const float item_size = 36.0f;
     for (int i = 0; i < max_items; ++i) {
         if (!active[i]) continue;
@@ -2041,7 +2240,7 @@ void update_refills(float x[], float y[], float vy[], int screen[], int pickup_d
         float next_y = y[i] + vy[i];
         float item_floor = -1.0f;
         if (vy[i] >= 0.0f) {
-            item_floor = find_floor(level_data, piece_count, screen[i], x[i], x[i] + item_size, y[i] + item_size, next_y + item_size);
+            item_floor = find_floor(level_data, piece_count, current_level, screen[i], x[i], x[i] + item_size, y[i] + item_size, next_y + item_size);
         }
         if (item_floor >= 0.0f) {
             y[i] = item_floor - item_size;
@@ -2105,7 +2304,7 @@ void spawn_coin(float coin_x[], float coin_y[], float coin_vy[], int coin_screen
     coin_pickup_delay[slot] = 20;
 }
 
-void update_coins(float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], const int max_coins, const float coin_gravity, const int current_screen, const float coin_radius, float player_x, float player_y, int player_width, int player_height, Sound& coin_sound, int& coins_collected, float level_data[][MAX_PIECES][5], int piece_count[]) {
+void update_coins(float coin_x[], float coin_y[], float coin_vy[], int coin_screen[], int coin_frame[], int coin_anim_timer[], int coin_pickup_delay[], bool coin_active[], const int max_coins, const float coin_gravity, const int current_screen, const float coin_radius, float player_x, float player_y, int player_width, int player_height, Sound& coin_sound, int& coins_collected, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level) {
     for (int i = 0; i < max_coins; i++) {
         if (!coin_active[i]) continue;
         if (coin_pickup_delay[i] > 0) coin_pickup_delay[i]--;
@@ -2116,7 +2315,7 @@ void update_coins(float coin_x[], float coin_y[], float coin_vy[], int coin_scre
         float next_y = coin_y[i] + coin_vy[i];
         float coin_floor = -1.0f;
         if (coin_vy[i] >= 0.0f) {
-            coin_floor = find_floor(level_data, piece_count, coin_screen[i], coin_x[i] - coin_radius, coin_x[i] + coin_radius, coin_y[i] + coin_radius, next_y + coin_radius);
+            coin_floor = find_floor(level_data, piece_count, current_level, coin_screen[i], coin_x[i] - coin_radius, coin_x[i] + coin_radius, coin_y[i] + coin_radius, next_y + coin_radius);
         }
         if (coin_floor >= 0.0f) {
             coin_y[i] = coin_floor - coin_radius;
@@ -2204,7 +2403,7 @@ void draw_hud_bar(RenderWindow& window, float x, float y, int filled, int total,
 void display_hud(RenderWindow& window, Font& font, bool font_loaded, Sprite& hud_sprite,
                  Texture& weapon_texture, Texture& bullet_texture, Texture& grenade_texture, Texture& coin_texture,
                  const int coin_frame_w, const int coin_frame_h,
-                 int score, int time_left, int lives, int coins_collected, int magnum_ammo, int grenades_left,
+                 int current_level, int score, int time_left, int lives, int coins_collected, int magnum_ammo, int grenades_left,
                  int selected_weapon, int player_hp, const int base_max_hp, float enemy_ratio, float hud_top) {
     const unsigned int fs = 28;                 // text size (px per character)
     const float row1 = hud_top + 34.0f;
@@ -2218,7 +2417,9 @@ void display_hud(RenderWindow& window, Font& font, bool font_loaded, Sprite& hud
         number_to_text(score, 6, score_text);
         draw_hud_text(window, font, "SCORE", 30.0f, row1, fs);
         draw_hud_text(window, font, score_text, 30.0f, row2, fs);
-        draw_hud_text(window, font, "STAGE 2-1", 30.0f, row3, fs);
+        char stage_text[16] = "STAGE 2-1";
+        stage_text[8] = (char)('0' + current_level);
+        draw_hud_text(window, font, stage_text, 30.0f, row3, fs);
     }
 
     // ---- Column 2: .44 Magnum bullets (row 1) and grenades (row 2) ----
@@ -2346,7 +2547,7 @@ void init_level_powerups(float x[], float y[], float vy[], int screen[], int spa
 }
 
 void update_level_powerups(float x[], float y[], float vy[], int screen[], int spawn_delay[], int life_timer[], bool active[], const int count, const float g, const int current_screen,
-                           float px, float py, int pw, int ph, int& time_dilation_timer, int& player_hp, int& damage_reduction_timer, bool is_clock, Sound& pickup_sound, float level_data[][MAX_PIECES][5], int piece_count[]) {
+                           float px, float py, int pw, int ph, int& time_dilation_timer, int& player_hp, int& damage_reduction_timer, bool is_clock, Sound& pickup_sound, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level) {
     const float item_size = 40.0f;
     for (int i = 0; i < count; ++i) {
         // Each type has exactly two spawn slots for the level.
@@ -2365,7 +2566,7 @@ void update_level_powerups(float x[], float y[], float vy[], int screen[], int s
         float next_y = y[i] + vy[i];
         float floor_y = -1.0f;
         if (vy[i] >= 0.0f) {
-            floor_y = find_floor(level_data, piece_count, screen[i], x[i], x[i] + item_size, y[i] + item_size, next_y + item_size);
+            floor_y = find_floor(level_data, piece_count, current_level, screen[i], x[i], x[i] + item_size, y[i] + item_size, next_y + item_size);
         }
         if (floor_y >= 0.0f) {
             y[i] = floor_y - item_size;
@@ -2407,4 +2608,41 @@ void display_level_powerups(RenderWindow& window, Sprite& sprite, Texture& textu
         sprite.setPosition(x[i], y[i]);
         window.draw(sprite);
     }
+}
+
+void display_level_cleared(RenderWindow& window, Font& font, bool font_loaded, int score, int time_left, float playfield_bottom) {
+    RectangleShape backdrop(Vector2f((float)screen_x, playfield_bottom));
+    backdrop.setPosition(0.0f, 0.0f);
+    backdrop.setFillColor(Color(0, 0, 0, 175));
+    window.draw(backdrop);
+
+    if (!font_loaded) return;
+
+    const float center_x = (float)screen_x * 0.5f;
+    const float center_y = playfield_bottom * 0.5f;
+
+    Text title("LEVEL CLEARED", font, 56);
+    title.setFillColor(Color(255, 215, 80));
+    FloatRect title_bounds = title.getLocalBounds();
+    title.setOrigin(title_bounds.left + title_bounds.width * 0.5f, title_bounds.top + title_bounds.height * 0.5f);
+    title.setPosition(center_x, center_y - 55.0f);
+    window.draw(title);
+
+    char score_buf[32] = "SCORE ";
+    number_to_text(score, 6, score_buf + 6);
+    Text score_label(score_buf, font, 32);
+    score_label.setFillColor(Color::White);
+    FloatRect score_bounds = score_label.getLocalBounds();
+    score_label.setOrigin(score_bounds.left + score_bounds.width * 0.5f, score_bounds.top + score_bounds.height * 0.5f);
+    score_label.setPosition(center_x, center_y + 20.0f);
+    window.draw(score_label);
+
+    char time_buf[32] = "TIME  ";
+    number_to_text(time_left, 3, time_buf + 6);
+    Text time_label(time_buf, font, 32);
+    time_label.setFillColor(Color::White);
+    FloatRect time_bounds = time_label.getLocalBounds();
+    time_label.setOrigin(time_bounds.left + time_bounds.width * 0.5f, time_bounds.top + time_bounds.height * 0.5f);
+    time_label.setPosition(center_x, center_y + 72.0f);
+    window.draw(time_label);
 }
