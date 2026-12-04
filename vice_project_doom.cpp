@@ -72,7 +72,7 @@ void display_flying_insects(RenderWindow&, Sprite&, Texture&, float[], float[], 
 void init_leopards(bool[], int[], const int, const int);
 void spawn_next_leopard(int&, int&, float, int, float[], float[], float[], float[], int[], int[], int[], bool[], bool[], bool[], int[], const int, const int, const int, const int, const int, const int);
 void update_leopards(float[], float[], float[], float[], int[], int[], int[], bool[], bool[], bool[], const int, const int, const int, const float, const float, const float, const int, float, int, float[][MAX_SCREENS][MAX_PIECES][5], int[][MAX_SCREENS], int);
-void display_leopards(RenderWindow&, Sprite&, Texture&, float[], float[], int[], int[], bool[], const int, const int, const int, const int, const float);
+void display_leopards(RenderWindow&, Sprite&, Texture&, float[], float[], float[], int[], int[], bool[], const int, const int, const int, const int, const int, const float);
 
 void init_green_shooters(bool[], int[], const int, const int);
 void spawn_next_green_shooter(int&, int&, float, int, float[], float[], float[], int[], int[], int[], int[], bool[], bool[], int[], const int, const int, const int, const int, const int, const int);
@@ -562,7 +562,7 @@ int main() {
     // 4-8. Leopards, Green Shooters, Tribal Warriors, Leaping Fish & Shared Fireballs
     Texture leopard_texture, green_shooter_texture, tribal_warrior_texture, leaping_fish_texture, fireball_texture;
     leopard_texture.loadFromFile("Data/leopards.png");
-    green_shooter_texture.loadFromFile("Data/green_enemies.png");
+green_shooter_texture.loadFromFile("Data/green_enemies.png");
     tribal_warrior_texture.loadFromFile("Data/tribal_warrior.png");
     leaping_fish_texture.loadFromFile("Data/leaping_fish.png");
     fireball_texture.loadFromFile("Data/fireball.png");
@@ -576,12 +576,13 @@ int main() {
     const int leopard_width = (int)(leopard_frame_w * leopard_scale), leopard_height = (int)(leopard_frame_h * leopard_scale);
 
     const int shooter_frame_w = (int)green_shooter_texture.getSize().x / 4, shooter_frame_h = (int)green_shooter_texture.getSize().y;
-    const float shooter_scale = 2.0f;
-    const int shooter_width = (int)(shooter_frame_w * shooter_scale), shooter_height = (int)(shooter_frame_h * shooter_scale);
+const float shooter_scale = (shooter_frame_h > 0) ? ((float)stand_height / (float)shooter_frame_h) * 2.0f : 2.0f;
+const int shooter_width = (int)(shooter_frame_w * shooter_scale * 0.55f);
+const int shooter_height = stand_height;
 
-    const int warrior_frame_w = (int)tribal_warrior_texture.getSize().x / 5, warrior_frame_h = (int)tribal_warrior_texture.getSize().y;
-    const float warrior_scale = 2.0f;
-    const int warrior_width = (int)(warrior_frame_w * warrior_scale), warrior_height = (int)(warrior_frame_h * warrior_scale);
+    const int warrior_frame_w = (int)tribal_warrior_texture.getSize().x / 4, warrior_frame_h = (int)tribal_warrior_texture.getSize().y;
+const float warrior_scale = (warrior_frame_h > 0) ? ((float)stand_height / (float)warrior_frame_h) : 1.0f;
+const int warrior_width = (int)(warrior_frame_w * warrior_scale + 0.5f), warrior_height = (int)(warrior_frame_h * warrior_scale + 0.5f);
 
     const int fish_frame_w = (int)leaping_fish_texture.getSize().x / 2, fish_frame_h = (int)leaping_fish_texture.getSize().y;
     const float fish_scale = 2.0f;
@@ -1421,7 +1422,7 @@ int main() {
         display_crawlers(window, crawler_sprite, crawler_texture, crawler_x, crawler_y, crawler_screen, crawler_alive, crawler_death_timer, lvl_crawlers, crawler_width, current_screen, crawler_scale);
         display_blue_enemies(window, blue_sprite, blue_stand_texture, blue_jump_texture, blue_x, blue_y, blue_screen, blue_alive, blue_on_ground, lvl_blue, blue_width, current_screen, blue_scale);
         display_flying_insects(window, insect_sprite, insect_texture, insect_x, insect_y, insect_screen, insect_alive, lvl_insects, insect_width, current_screen, insect_scale);
-        display_leopards(window, leopard_sprite, leopard_texture, leopard_x, leopard_y, leopard_screen, leopard_frame, leopard_alive, lvl_leopards, leopard_frame_w, leopard_frame_h, current_screen, leopard_scale);
+        display_leopards(window, leopard_sprite, leopard_texture, leopard_x, leopard_y, leopard_vx, leopard_screen, leopard_frame, leopard_alive, lvl_leopards, leopard_frame_w, leopard_frame_h, leopard_width, current_screen, leopard_scale);
         display_green_shooters(window, green_shooter_sprite, green_shooter_texture, shooter_x, shooter_y, shooter_screen, shooter_frame, shooter_alive, lvl_shooters, shooter_frame_w, shooter_frame_h, current_screen, shooter_scale);
         display_tribal_warriors(window, tribal_warrior_sprite, tribal_warrior_texture, warrior_x, warrior_y, warrior_screen, warrior_frame, warrior_alive, lvl_warriors, warrior_frame_w, warrior_frame_h, current_screen, warrior_scale);
         display_leaping_fish(window, leaping_fish_sprite, leaping_fish_texture, fish_x, fish_y, fish_vy, fish_screen, fish_alive, lvl_fish, fish_frame_w, fish_frame_h, current_screen, fish_scale);
@@ -1730,32 +1731,10 @@ bool find_ladder(float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count
     return false;
 }
 
-// Spawn strictly on Quinn's right (where Quinn is yet to go), never on Quinn's left.
+// All enemies enter from the right side of the current screen
 float spawn_right_of_quinn_x(float player_x, int player_width, int enemy_width, int current_screen, int max_screens, int& target_screen) {
-    float quinn_right = player_x + (float)player_width;
-    float min_x = quinn_right + 100.0f;
-    float max_x = (float)(screen_x - enemy_width - 28);
-
-    if (min_x < max_x) {
-        target_screen = current_screen;
-        int room = (int)(max_x - min_x);
-        if (room < 1) room = 1;
-        return min_x + (float)(rand() % room);
-    }
-
-    if (current_screen < max_screens) {
-        target_screen = current_screen + 1;
-        float next_min_x = 180.0f;
-        float next_max_x = (float)(screen_x - enemy_width - 28);
-        if (next_max_x <= next_min_x) return next_min_x;
-        int room = (int)(next_max_x - next_min_x);
-        if (room < 1) room = 1;
-        return next_min_x + (float)(rand() % room);
-    }
-
     target_screen = current_screen;
-    float right_limit = (float)(screen_x - enemy_width);
-    return (quinn_right <= right_limit) ? right_limit : max(quinn_right, max_x);
+    return (float)(screen_x - enemy_width);
 }
 
 void play_hit_sound(Sound& hit_sound) {
@@ -2355,13 +2334,13 @@ void spawn_next_crawler(int& spawned_count, int& spawn_timer, float player_x, in
     crawler_death_timer[i] = 0;
     crawler_x[i] = spawn_right_of_quinn_x(player_x, player_width, crawler_width, current_screen, max_screens, target_screen);
     crawler_screen[i] = target_screen;
-    crawler_y[i] = (float)(-crawler_height);
+    crawler_y[i] = (float)(24 * TILE - crawler_height);
     crawler_vy[i] = 0.0f;
-    crawler_on_ground[i] = false;
-    crawler_vx[i] = -2.4f;
+    crawler_on_ground[i] = true;
+    crawler_vx[i] = -2.6f;
 
     spawned_count++;
-    spawn_timer = 200;
+    spawn_timer = 180;
 }
 
 void update_crawlers(float crawler_x[], float crawler_y[], float crawler_vx[], float crawler_vy[], int crawler_screen[], bool crawler_alive[], bool crawler_on_ground[], int crawler_death_timer[], const int max_crawlers, const int crawler_width, const int crawler_height, const float gravity, const float terminal_velocity, const float time_scale, const int max_screens, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level,
@@ -2454,14 +2433,14 @@ void spawn_next_blue_enemy(int& spawned_count, int& spawn_timer, float player_x,
     blue_hp[i] = blue_max_hp;
     blue_x[i] = spawn_right_of_quinn_x(player_x, player_width, blue_width, current_screen, max_screens, target_screen);
     blue_screen[i] = target_screen;
-    blue_y[i] = (float)(-blue_height);
-    blue_vx[i] = 0.0f;
-    blue_vy[i] = 0.0f;
+    blue_y[i] = (float)(24 * TILE - blue_height);
+    blue_vx[i] = -3.0f;
+    blue_vy[i] = -11.0f;
     blue_on_ground[i] = false;
-    blue_jump_timer[i] = 20 + rand() % 35;
+    blue_jump_timer[i] = 20;
 
     spawned_count++;
-    spawn_timer = 200;
+    spawn_timer = 180;
 }
 
 void update_blue_enemies(float blue_x[], float blue_y[], float blue_vx[], float blue_vy[], int blue_jump_timer[], int blue_screen[], bool blue_alive[], bool blue_on_ground[], const int max_blue_enemies, const int blue_width, const int blue_height, const float gravity, const float terminal_velocity, const float time_scale, const int max_screens, float level_data[][MAX_SCREENS][MAX_PIECES][5], int piece_count[][MAX_SCREENS], int current_level) {
@@ -3032,7 +3011,7 @@ void display_level_cleared(RenderWindow& window, Font& font, bool font_loaded, i
     const int time_chars = 9; // "TIME  " (6) + 3 digits
     draw_hud_text(window, font, time_buf, center_x - (time_chars * info_size) * 0.5f, center_y + 56.0f, info_size);
 }
-// ==================== 4. LEOPARDS (Fast Ground Predators + Pounce) ====================
+// ==================== 4. LEOPARDS (Sprint Left from Right Edge + Pounce) ====================
 void init_leopards(bool leopard_alive[], int leopard_hp[], const int max_leopards, const int leopard_max_hp) {
     for (int i = 0; i < max_leopards; i++) {
         leopard_alive[i] = false;
@@ -3056,16 +3035,16 @@ void spawn_next_leopard(int& spawned_count, int& spawn_timer, float player_x, in
     leopard_hp[i] = leopard_max_hp;
     leopard_x[i] = spawn_right_of_quinn_x(player_x, player_width, leopard_width, current_screen, max_screens, target_screen);
     leopard_screen[i] = target_screen;
-    leopard_y[i] = (float)(-leopard_height);
-    leopard_vx[i] = -6.8f; // Fast sprint speed
+    leopard_y[i] = (float)(24 * TILE - leopard_height);
+    leopard_vx[i] = -6.8f;
     leopard_vy[i] = 0.0f;
     leopard_frame[i] = 0;
     leopard_anim_timer[i] = 0;
-    leopard_on_ground[i] = false;
+    leopard_on_ground[i] = true;
     leopard_pounced[i] = false;
 
     spawned_count++;
-    spawn_timer = 150;
+    spawn_timer = 140;
 }
 
 void update_leopards(float leopard_x[], float leopard_y[], float leopard_vx[], float leopard_vy[],
@@ -3078,18 +3057,18 @@ void update_leopards(float leopard_x[], float leopard_y[], float leopard_vx[], f
     for (int i = 0; i < level_limit; i++) {
         if (!leopard_alive[i]) continue;
 
-        // Smooth 4-frame running cycle (frames 0..3)
-        if (++leopard_anim_timer[i] >= 5) {
+        if (!leopard_on_ground[i]) {
+            leopard_frame[i] = (leopard_vy[i] < 0.0f) ? 1 : 3;
+        } else if (++leopard_anim_timer[i] >= 5) {
             leopard_anim_timer[i] = 0;
             leopard_frame[i] = (leopard_frame[i] + 1) % 4;
         }
 
-        // Pounce toward Quinn when within 260px on the same screen
         if (leopard_on_ground[i] && !leopard_pounced[i] && leopard_screen[i] == current_screen) {
-            float dist = leopard_x[i] - player_x;
-            if (dist > 40.0f && dist < 260.0f) {
-                leopard_vy[i] = -12.5f;
-                leopard_vx[i] = -8.2f;
+            float gap = leopard_x[i] - (player_x + 48.0f);
+            if (gap > 30.0f && gap < 260.0f) {
+                leopard_vy[i] = -12.0f;
+                leopard_vx[i] = -8.5f;
                 leopard_on_ground[i] = false;
                 leopard_pounced[i] = true;
             }
@@ -3124,40 +3103,32 @@ void update_leopards(float leopard_x[], float leopard_y[], float leopard_vx[], f
             if (floor_below < 0.0f) leopard_on_ground[i] = false;
         }
 
-        if (leopard_screen[i] == 1 && leopard_x[i] <= 0.0f) {
+        if (leopard_screen[i] == 1 && leopard_x[i] + leopard_width <= 0.0f) {
             leopard_alive[i] = false;
         } else if (leopard_x[i] + leopard_width < 0.0f) {
             leopard_screen[i]--;
             leopard_x[i] = (float)(screen_x - leopard_width);
             leopard_on_ground[i] = false;
-        } else if (leopard_x[i] > screen_x) {
-            if (leopard_screen[i] < max_screens) {
-                leopard_screen[i]++;
-                leopard_x[i] = 0.0f;
-                leopard_on_ground[i] = false;
-            } else {
-                leopard_alive[i] = false;
-            }
         }
     }
 }
 
 void display_leopards(RenderWindow& window, Sprite& leopard_sprite, Texture& leopard_texture,
-                      float leopard_x[], float leopard_y[], int leopard_screen[], int leopard_frame[],
+                      float leopard_x[], float leopard_y[], float leopard_vx[], int leopard_screen[], int leopard_frame[],
                       bool leopard_alive[], const int level_limit, const int frame_w, const int frame_h,
-                      const int current_screen, const float leopard_scale) {
+                      const int leopard_width, const int current_screen, const float leopard_scale) {
     leopard_sprite.setTexture(leopard_texture, false);
     for (int i = 0; i < level_limit; i++) {
         if (!leopard_alive[i] || leopard_screen[i] != current_screen) continue;
         int f = leopard_frame[i] % 4;
         leopard_sprite.setTextureRect(IntRect(f * frame_w, 0, frame_w, frame_h));
-        leopard_sprite.setScale(leopard_scale, leopard_scale);
-        leopard_sprite.setPosition(leopard_x[i], leopard_y[i]);
+        leopard_sprite.setScale(-leopard_scale, leopard_scale);
+        leopard_sprite.setPosition(leopard_x[i] + leopard_width, leopard_y[i]);
         window.draw(leopard_sprite);
     }
 }
 
-// ==================== 5. GREEN SHOOTERS (Stationary Turrets) ====================
+// ==================== 5. GREEN SHOOTERS (Advance from Right + Frame-by-Frame Shoot) ====================
 void init_green_shooters(bool shooter_alive[], int shooter_hp[], const int max_shooters, const int shooter_max_hp) {
     for (int i = 0; i < max_shooters; i++) {
         shooter_alive[i] = false;
@@ -3181,10 +3152,10 @@ void spawn_next_green_shooter(int& spawned_count, int& spawn_timer, float player
     shooter_hp[i] = shooter_max_hp;
     shooter_x[i] = spawn_right_of_quinn_x(player_x, player_width, shooter_width, current_screen, max_screens, target_screen);
     shooter_screen[i] = target_screen;
-    shooter_y[i] = (float)(-shooter_height);
+    shooter_y[i] = (float)(24 * TILE - shooter_height);
     shooter_vy[i] = 0.0f;
-    shooter_on_ground[i] = false;
-    shooter_shoot_timer[i] = 90 + (i * 25);
+    shooter_on_ground[i] = true;
+    shooter_shoot_timer[i] = 75;
     shooter_frame[i] = 0;
     shooter_anim_timer[i] = 0;
 
@@ -3221,25 +3192,31 @@ void update_green_shooters(float shooter_x[], float shooter_y[], float shooter_v
                 shooter_alive[i] = false;
                 continue;
             }
-        }
-
-        // Stationary guard: never walks horizontally, only aims & shoots low fireballs
-        if (shooter_on_ground[i] && shooter_screen[i] == current_screen) {
-            if (shooter_shoot_timer[i] > 0) {
-                shooter_shoot_timer[i]--;
-                if (shooter_shoot_timer[i] > 24) shooter_frame[i] = 0;      // Idle stance
-                else if (shooter_shoot_timer[i] > 12) shooter_frame[i] = 1; // Aim windup
-                else shooter_frame[i] = 2;                                  // Recoil / muzzle flash
-            } else {
-                shooter_frame[i] = 3;
-                float spawn_fx = shooter_x[i] - 18.0f;
-                float spawn_fy = shooter_y[i] + shooter_height * 0.42f;
-                spawn_fireball(fireball_x, fireball_y, fireball_vx, fireball_screen, fireball_active, fireball_from_player,
-                               max_fireballs, spawn_fx, spawn_fy, -8.5f, shooter_screen[i], false, explosion_sound);
-                shooter_shoot_timer[i] = 135;
-            }
         } else {
-            shooter_frame[i] = 0;
+            if (shooter_x[i] > screen_x * 0.65f) {
+                shooter_x[i] -= 1.8f * time_scale;
+                if (++shooter_anim_timer[i] >= 8) {
+                    shooter_anim_timer[i] = 0;
+                    shooter_frame[i] = (shooter_frame[i] + 1) % 2;
+                }
+            } else {
+                if (shooter_shoot_timer[i] > 0) {
+                    shooter_shoot_timer[i]--;
+                    if (shooter_shoot_timer[i] > 24)      shooter_frame[i] = 0;
+                    else if (shooter_shoot_timer[i] > 16) shooter_frame[i] = 1;
+                    else if (shooter_shoot_timer[i] > 8)  shooter_frame[i] = 2;
+                    else                                  shooter_frame[i] = 3;
+
+                    if (shooter_shoot_timer[i] == 24 && shooter_screen[i] == current_screen) {
+                        spawn_fireball(fireball_x, fireball_y, fireball_vx, fireball_screen, fireball_active, fireball_from_player,
+                                       max_fireballs, shooter_x[i] + 8.0f, shooter_y[i] + (shooter_height * 0.50f),
+                                       -8.5f, shooter_screen[i], false, explosion_sound);
+                    }
+                } else {
+                    shooter_frame[i] = 0;
+                    shooter_shoot_timer[i] = 120;
+                }
+            }
         }
     }
 }
@@ -3249,17 +3226,18 @@ void display_green_shooters(RenderWindow& window, Sprite& shooter_sprite, Textur
                             bool shooter_alive[], const int level_limit, const int frame_w, const int frame_h,
                             const int current_screen, const float shooter_scale) {
     shooter_sprite.setTexture(shooter_texture, false);
+    const float shooter_w = frame_w * shooter_scale;
     for (int i = 0; i < level_limit; i++) {
         if (!shooter_alive[i] || shooter_screen[i] != current_screen) continue;
         int f = shooter_frame[i] % 4;
         shooter_sprite.setTextureRect(IntRect(f * frame_w, 0, frame_w, frame_h));
-        shooter_sprite.setScale(shooter_scale, shooter_scale);
-        shooter_sprite.setPosition(shooter_x[i], shooter_y[i]);
+        shooter_sprite.setScale(-shooter_scale, shooter_scale);
+        shooter_sprite.setPosition(shooter_x[i] + shooter_w, shooter_y[i]);
         window.draw(shooter_sprite);
     }
 }
 
-// ==================== 6. TRIBAL WARRIORS (Walk + Swing + Contact Damage) ====================
+// ==================== 6. TRIBAL WARRIORS (March Left from Right Edge + 5-Frame Swing) ====================
 void init_tribal_warriors(bool warrior_alive[], int warrior_hp[], const int max_warriors, const int warrior_max_hp) {
     for (int i = 0; i < max_warriors; i++) {
         warrior_alive[i] = false;
@@ -3283,15 +3261,15 @@ void spawn_next_tribal_warrior(int& spawned_count, int& spawn_timer, float playe
     warrior_hp[i] = warrior_max_hp;
     warrior_x[i] = spawn_right_of_quinn_x(player_x, player_width, warrior_width, current_screen, max_screens, target_screen);
     warrior_screen[i] = target_screen;
-    warrior_y[i] = (float)(-warrior_height);
-    warrior_vx[i] = -2.8f;
+    warrior_y[i] = (float)(24 * TILE - warrior_height);
+    warrior_vx[i] = -3.0f;
     warrior_vy[i] = 0.0f;
     warrior_frame[i] = 0;
     warrior_anim_timer[i] = 0;
-    warrior_on_ground[i] = false;
+    warrior_on_ground[i] = true;
 
     spawned_count++;
-    spawn_timer = 175;
+    spawn_timer = 165;
 }
 
 void update_tribal_warriors(float warrior_x[], float warrior_y[], float warrior_vx[], float warrior_vy[],
@@ -3303,11 +3281,11 @@ void update_tribal_warriors(float warrior_x[], float warrior_y[], float warrior_
     for (int i = 0; i < level_limit; i++) {
         if (!warrior_alive[i]) continue;
 
-        // Smooth 5-frame walking + stick-swinging animation (frames 0..4)
-        if (++warrior_anim_timer[i] >= 7) {
-            warrior_anim_timer[i] = 0;
-            warrior_frame[i] = (warrior_frame[i] + 1) % 5;
-        }
+        if (++warrior_anim_timer[i] >= 6) {
+    warrior_anim_timer[i] = 0;
+    warrior_frame[i] = (warrior_frame[i] + 1) % 4;
+    }
+
 
         warrior_x[i] += warrior_vx[i] * time_scale;
 
@@ -3337,20 +3315,12 @@ void update_tribal_warriors(float warrior_x[], float warrior_y[], float warrior_
             if (floor_below < 0.0f) warrior_on_ground[i] = false;
         }
 
-        if (warrior_screen[i] == 1 && warrior_x[i] <= 0.0f) {
+        if (warrior_screen[i] == 1 && warrior_x[i] + warrior_width <= 0.0f) {
             warrior_alive[i] = false;
         } else if (warrior_x[i] + warrior_width < 0.0f) {
             warrior_screen[i]--;
             warrior_x[i] = (float)(screen_x - warrior_width);
             warrior_on_ground[i] = false;
-        } else if (warrior_x[i] > screen_x) {
-            if (warrior_screen[i] < max_screens) {
-                warrior_screen[i]++;
-                warrior_x[i] = 0.0f;
-                warrior_on_ground[i] = false;
-            } else {
-                warrior_alive[i] = false;
-            }
         }
     }
 }
@@ -3360,17 +3330,18 @@ void display_tribal_warriors(RenderWindow& window, Sprite& warrior_sprite, Textu
                              bool warrior_alive[], const int level_limit, const int frame_w, const int frame_h,
                              const int current_screen, const float warrior_scale) {
     warrior_sprite.setTexture(warrior_texture, false);
+    const float warrior_w = frame_w * warrior_scale;
     for (int i = 0; i < level_limit; i++) {
         if (!warrior_alive[i] || warrior_screen[i] != current_screen) continue;
-        int f = warrior_frame[i] % 5;
+        int f = warrior_frame[i] % 4;
         warrior_sprite.setTextureRect(IntRect(f * frame_w, 0, frame_w, frame_h));
-        warrior_sprite.setScale(warrior_scale, warrior_scale);
-        warrior_sprite.setPosition(warrior_x[i], warrior_y[i]);
+        warrior_sprite.setScale(-warrior_scale, warrior_scale);
+        warrior_sprite.setPosition(warrior_x[i] + warrior_w, warrior_y[i]);
         window.draw(warrior_sprite);
     }
 }
 
-// ==================== 7. LEAPING FISH (Steep Parabolic Arc: More Y than X + Apex Fireball) ====================
+// ==================== 7. LEAPING FISH (Steep Parabolic Arc from Right + 2-Frame Leap/Dive) ====================
 void init_leaping_fish(bool fish_alive[], int fish_hp[], const int max_fish, const int fish_max_hp) {
     for (int i = 0; i < max_fish; i++) {
         fish_alive[i] = false;
@@ -3394,11 +3365,10 @@ void spawn_next_leaping_fish(int& spawned_count, int& spawn_timer, float player_
     fish_hp[i] = fish_max_hp;
     fish_x[i] = spawn_right_of_quinn_x(player_x, player_width, fish_width, current_screen, max_screens, target_screen);
     fish_screen[i] = target_screen;
-    fish_base_y[i] = (float)(ground_y + 40);
+    fish_base_y[i] = (float)(ground_y + 20);
     fish_y[i] = fish_base_y[i];
-    // Steep parabola: strong upward velocity (-21.5f) vs small horizontal drift (-1.4f)
-    fish_vx[i] = -1.4f;
-    fish_vy[i] = -21.5f;
+    fish_vx[i] = -2.2f;
+    fish_vy[i] = -20.0f;
     fish_leap_timer[i] = 0;
     fish_shot_fired[i] = false;
 
@@ -3421,8 +3391,8 @@ void update_leaping_fish(float fish_x[], float fish_y[], float fish_base_y[], fl
         if (fish_leap_timer[i] > 0) {
             fish_leap_timer[i]--;
             if (fish_leap_timer[i] == 0) {
-                fish_vy[i] = -21.5f;
-                fish_vx[i] = (player_x < fish_x[i]) ? -1.4f : 1.4f;
+                fish_vy[i] = -20.0f;
+                fish_vx[i] = -2.2f;
                 fish_shot_fired[i] = false;
             }
             continue;
@@ -3433,28 +3403,24 @@ void update_leaping_fish(float fish_x[], float fish_y[], float fish_base_y[], fl
         fish_y[i] += fish_vy[i] * time_scale;
         fish_vy[i] += (gravity * 0.78f) * time_scale;
 
-        // Shoot fireball at the top of the parabolic arc (when vertical velocity crosses 0)
         if (!fish_shot_fired[i] && prev_vy < 0.0f && fish_vy[i] >= 0.0f && fish_screen[i] == current_screen) {
             fish_shot_fired[i] = true;
-            float dir = (player_x < fish_x[i]) ? -1.0f : 1.0f;
             spawn_fireball(fireball_x, fireball_y, fireball_vx, fireball_screen, fireball_active, fireball_from_player,
-                           max_fireballs, fish_x[i] + fish_width * 0.5f, fish_y[i] + fish_height * 0.35f,
-                           dir * 8.0f, fish_screen[i], false, explosion_sound);
+                           max_fireballs, fish_x[i], fish_y[i] + fish_height * 0.35f,
+                           -8.0f, fish_screen[i], false, explosion_sound);
         }
 
-        // Submerge back below water/ground and prepare next steep parabolic jump
         if (fish_y[i] >= fish_base_y[i] && fish_vy[i] > 0.0f) {
             fish_y[i] = fish_base_y[i];
             fish_vy[i] = 0.0f;
-            fish_leap_timer[i] = 45;
+            fish_leap_timer[i] = 40;
         }
 
-        if (fish_x[i] + fish_width < 0.0f) {
-            if (fish_screen[i] > 1) { fish_screen[i]--; fish_x[i] = (float)(screen_x - fish_width); }
-            else fish_alive[i] = false;
-        } else if (fish_x[i] > screen_x) {
-            if (fish_screen[i] < max_screens) { fish_screen[i]++; fish_x[i] = 0.0f; }
-            else fish_alive[i] = false;
+        if (fish_screen[i] == 1 && fish_x[i] + fish_width <= 0.0f) {
+            fish_alive[i] = false;
+        } else if (fish_x[i] + fish_width < 0.0f) {
+            fish_screen[i]--;
+            fish_x[i] = (float)(screen_x - fish_width);
         }
     }
 }
@@ -3464,12 +3430,13 @@ void display_leaping_fish(RenderWindow& window, Sprite& fish_sprite, Texture& fi
                           bool fish_alive[], const int level_limit, const int frame_w, const int frame_h,
                           const int current_screen, const float fish_scale) {
     fish_sprite.setTexture(fish_texture, false);
+    const float fish_w = frame_w * fish_scale;
     for (int i = 0; i < level_limit; i++) {
         if (!fish_alive[i] || fish_screen[i] != current_screen) continue;
-        int f = (fish_vy[i] < 0.0f) ? 0 : 1; // Frame 0 jumping up, Frame 1 diving down
+        int f = (fish_vy[i] < 0.0f) ? 0 : 1;
         fish_sprite.setTextureRect(IntRect(f * frame_w, 0, frame_w, frame_h));
-        fish_sprite.setScale(fish_scale, fish_scale);
-        fish_sprite.setPosition(fish_x[i], fish_y[i]);
+        fish_sprite.setScale(-fish_scale, fish_scale);
+        fish_sprite.setPosition(fish_x[i] + fish_w, fish_y[i]);
         window.draw(fish_sprite);
     }
 }
